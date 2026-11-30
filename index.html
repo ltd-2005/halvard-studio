@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Halvard Studio, architecture and interiors in Copenhagen</title>
+    <meta name="description" content="Halvard Studio is a 14-person architecture and interiors practice in Copenhagen. Private houses, cultural pavilions, small hotels and restorations since 2011." />
+    <meta name="theme-color" content="#ECECE8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121413" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="Halvard Studio" />
+    <meta property="og:description" content="Architecture and interiors in Copenhagen. Houses, pavilions, small hotels and restorations since 2011." />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div id="app"></div>
+
+    <!-- Netlify Forms reads this hidden copy at deploy time; the live form is rendered by the Contact page. -->
+    <form name="enquiry" data-netlify="true" netlify-honeypot="company-url" hidden>
+      <input name="name" /><input name="email" /><input name="phone" />
+      <input name="type" /><input name="location" /><input name="budget" /><input name="timeline" />
+      <textarea name="message"></textarea><input name="company-url" />
+    </form>
+
+    <noscript>
+      <p style="padding:24px;font-family:system-ui">Halvard Studio, Strandgade 27B, 1401 Copenhagen K. studio@halvard.dk, +45 33 12 48 07.</p>
+    </noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
