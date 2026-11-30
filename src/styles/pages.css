@@ -196,6 +196,21 @@
 .wall-tile .ph { transition: filter 0.6s; }
 .wall-view:active .wall-tile .ph { filter: brightness(0.92); }
 
+/* Home: split-word transition. A picture between two words grows until it fills the screen. */
+.split { position: relative; }
+.split-pin { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+.split-media { position: absolute; inset: 0; clip-path: inset(40% 42%); --shade: 0; }
+.split-media::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, #0c0e0d 0%, transparent 60%); opacity: var(--shade); pointer-events: none; }
+.split-frame { position: absolute; inset: 0; clip-path: inset(100% 0% 0% 0%); transition: clip-path 0.7s var(--e-arch); }
+.split-frame.is-on { clip-path: inset(0% 0% 0% 0%); }
+.split-frame .ph { position: absolute; inset: 0; aspect-ratio: auto; }
+.split-frame .ph-label { display: none; }
+.split-w { position: absolute; left: 50%; top: 50%; font-size: clamp(30px, 5.4vw, 104px); line-height: 1; white-space: nowrap; letter-spacing: -0.04em; will-change: transform; }
+.split-r { color: var(--fg-3); }
+.split-over { position: absolute; left: 0; right: 0; bottom: clamp(32px, 7vh, 80px); display: grid; gap: 16px; color: #F3F1EA; opacity: 0; pointer-events: none; }
+.split-over .mono { color: rgb(243 241 234 / 0.75); }
+.split-line { max-width: 18ch; }
+
 /* Home: quote */
 .quote-fig { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gut); align-items: end; margin: 0; }
 .quote-img { grid-column: 1 / 4; }

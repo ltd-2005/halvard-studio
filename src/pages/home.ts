@@ -18,6 +18,15 @@ const cover = (slug: string): [string, [string, string]] => {
   const a = articles.find((x) => x.slug === slug)!;
   return [a.image, a.tones];
 };
+/* The split-word transition: a small picture between "Drawn" and "built" grows to fill the screen,
+   moving from pencil plan to model to concrete to the finished house as it goes. */
+const splitShots: [string, [string, string]][] = [
+  cover('why-we-still-draw-by-hand'),
+  cover('the-north-light-problem'),
+  cover('notes-on-board-marked-concrete'),
+  shot('villa-naust', 'pairA'),
+  shot('villa-naust', 'full'),
+];
 const typeShot: Record<string, [string, [string, string]]> = {
   Houses: shot('house-on-the-ridge', 'full'),
   Cultural: shot('pavilion-for-still-water', 'pairA'),
@@ -80,6 +89,21 @@ function render() {
     <div class="st-img st-a" data-parallax="-0.12">${ph(...shot('villa-naust', 'pairA'), '4/5', '', 'data-reveal-img')}</div>
     <div class="st-img st-b" data-parallax="0.14">${ph(...shot('the-lime-house', 'tall'), '1/1', 'light', 'data-reveal-img')}</div>
     <p class="st-note body-l" data-fade>Fourteen architects and interior architects at one long table on Strandgade. We take on six or seven projects a year, so each one gets the time it needs.</p>
+  </section>
+
+  <section class="split" id="split" aria-labelledby="split-h">
+    <div class="split-pin">
+      <h2 class="sr" id="split-h">Drawn, then built</h2>
+      <div class="split-media" id="split-media" aria-hidden="true">
+        ${splitShots.map((s, i) => `<div class="split-frame${i === splitShots.length - 1 ? ' is-last' : ''}" data-i="${i}">${ph(s[0], s[1], 'auto')}</div>`).join('')}
+      </div>
+      <span class="split-w split-l display" aria-hidden="true">Drawn</span>
+      <span class="split-w split-r display" aria-hidden="true">built</span>
+      <div class="split-over wrap">
+        <p class="mono">Villa Naust, 2021 to 2024</p>
+        <p class="display d-m split-line">Three years from the first pencil line to the keys.</p>
+      </div>
+    </div>
   </section>
 
   <section class="hgal" id="hgal" aria-label="Selected projects">
@@ -227,6 +251,40 @@ function hero(root: HTMLElement) {
     .to('.hero-copy', { yPercent: -30, opacity: 0.2, ease: 'none' }, 0)
     .to('.hero-shade', { opacity: 1.4, ease: 'none' }, 0);
   return () => { bp?.destroy(); bp = null; };
+}
+
+function splitScene(root: HTMLElement) {
+  const sec = $('#split', root)!, pin = $('.split-pin', sec)!, media = $('#split-media', sec)!;
+  const l = $('.split-l', sec)!, r = $('.split-r', sec)!, over = $('.split-over', sec)!;
+  const frames = $$('.split-frame', sec), inners = $$('.split-frame .ph-in', sec);
+  let shown = -1;
+  const render = (p: number) => {
+    const vw = pin.clientWidth, vh = pin.clientHeight;
+    const w0 = vw < 768 ? vw * 0.3 : Math.min(vw * 0.16, 280), h0 = w0 * 1.22;
+    const g = Math.pow(p, 1.7);                          // grows slowly at first, then opens up
+    const w = w0 + (vw - w0) * g, h = h0 + (vh - h0) * g;
+    media.style.clipPath = `inset(${(vh - h) / 2}px ${(vw - w) / 2}px)`;
+    const gap = clamp(vw * 0.022, 14, 40);
+    l.style.transform = `translate(calc(-100% - ${w / 2 + gap}px), -50%)`;
+    r.style.transform = `translate(${w / 2 + gap}px, -50%)`;
+    const idx = Math.min(frames.length - 1, Math.floor(p * frames.length * 1.2));
+    if (idx !== shown) { frames.forEach((f, i) => f.classList.toggle('is-on', i <= idx)); shown = idx; }
+    gsap.set(inners, { scale: 1.35 - 0.35 * g });
+    const o = clamp((p - 0.84) / 0.12, 0, 1);
+    over.style.opacity = String(o);
+    over.style.transform = `translateY(${(1 - o) * 24}px)`;
+    media.style.setProperty('--shade', String(o * 0.55));
+  };
+  const mm = gsap.matchMedia();
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    const st = { p: 0 };
+    render(0);
+    gsap.to(st, {
+      p: 1, ease: 'none', onUpdate: () => render(st.p),
+      scrollTrigger: { trigger: sec, start: 'top top', end: () => `+=${innerHeight * 2.6}`, pin: pin, scrub: 0.8, invalidateOnRefresh: true, onRefresh: () => render(st.p) },
+    });
+  });
+  mm.add('(prefers-reduced-motion: reduce)', () => { render(1); });
 }
 
 function gallery(root: HTMLElement) {
@@ -416,6 +474,7 @@ export function homePage(): Page {
       setHeroInitial(root);
       const c0 = hero(root);
       standardReveals(root);
+      splitScene(root);
       gallery(root);
       stack(root);
       types(root);
