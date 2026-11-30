@@ -4,6 +4,7 @@ import { $, $$, esc, pad, ph, clamp } from '../lib/dom';
 import { icon } from '../lib/icons';
 import { prefersReduced, finePointer } from '../lib/env';
 import { lenis } from '../lib/scroll';
+import { blueprint, type Blueprint } from '../components/blueprint';
 import { projects, categories, articles, quote } from '../data';
 
 /* The site runs on a fixed set of photographs (three per project, the journal covers, a few studio
@@ -49,22 +50,28 @@ const wallLayout: [number, number, number, string][] = [
 const sun = (cls = '') => `<div class="sun ${cls}" aria-hidden="true"><div class="sun-patch"><div class="sun-glow"></div><div class="sun-pane"></div></div></div>`;
 
 function render() {
-  const naust = projects[0];
+  const src = (n: string) => `/hero/villa-${n}-1600.webp 1600w, /hero/villa-${n}-2752.webp 2752w`;
   return `
   <section class="hero" id="hero">
-    ${sun('sun-hero')}
+    <div class="hero-stage" id="hero-stage" data-cursor="drag" data-cursor-label="Look">
+      <img class="hero-photo" src="/hero/villa-full-1600.webp" srcset="${src('full')}" sizes="100vw" width="2752" height="1536" fetchpriority="high" decoding="async"
+        alt="A three-storey villa in pale plaster with arched windows, terracotta roofs, planted terraces and palms, at golden hour">
+      <img class="hero-chalk" src="/hero/villa-chalk-1600.webp" srcset="${src('chalk')}" sizes="100vw" width="2752" height="1536" decoding="async" alt="" aria-hidden="true">
+      <canvas class="hero-gl" aria-hidden="true"></canvas>
+    </div>
+    <div class="hero-shade" aria-hidden="true"></div>
     <div class="hero-in">
       <div class="hero-copy">
-        <h1 class="display hero-title" id="hero-title" aria-label="Rooms shaped by light."><span class="hl"><span>Rooms shaped</span></span><span class="hl"><span>by light.</span></span></h1>
+        <h1 class="display hero-title" id="hero-title" aria-label="Drawn by hand, built to stay."><span class="hl"><span>Drawn by hand,</span></span><span class="hl"><span>built to stay.</span></span></h1>
         <div class="hero-row">
           <p class="lede hero-sub">Architecture and interiors from Copenhagen. Houses, pavilions, small hotels and restorations since 2011.</p>
-          <a class="btn" href="/projects" data-magnetic>See the work ${icon.arrowRight}</a>
+          <a class="btn btn-light" href="/projects" data-magnetic>See the work ${icon.arrowRight}</a>
         </div>
       </div>
-      <a class="hero-media" href="/projects/${naust.slug}" data-shared data-cursor="view" aria-label="${esc(naust.title)}, ${naust.location}, ${naust.year}">
-        ${ph('Villa Naust, west elevation at dusk, all rooms lit', naust.tones, '4/5', 'hero-img')}
-      </a>
-      <p class="hero-cap mono"><span>Villa Naust, Zealand, 2024</span><span>01 / 08</span></p>
+      <div class="hero-cap mono">
+        <span class="hero-hint"><i aria-hidden="true"></i><span class="hint-fine">Move across the house to see the drawing under it</span><span class="hint-touch">Drag across the house</span></span>
+        <button class="hero-toggle" id="hero-toggle" type="button" aria-pressed="false"><span class="ht-in"><span class="ht-a">Show the drawing</span><span class="ht-b" aria-hidden="true">Show the house</span></span></button>
+      </div>
     </div>
   </section>
 
@@ -189,7 +196,7 @@ function render() {
 
 /* ---------- interactions ---------- */
 
-function sunFollow(section: HTMLElement) {
+function sunFollow(section: HTMLElement, skew: number) {
   const patch = $('.sun-patch', section);
   if (!patch || prefersReduced()) return;
   const xTo = gsap.quickTo(patch, 'x', { duration: 1.6, ease: 'power3.out' });
@@ -198,19 +205,28 @@ function sunFollow(section: HTMLElement) {
   section.addEventListener('pointermove', (e) => {
     const r = section.getBoundingClientRect();
     const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
-    xTo(nx * -90); yTo(ny * -50); rTo(-14 + nx * 8);
+    xTo(nx * -90); yTo(ny * -50); rTo(skew + nx * 8);
   });
 }
 
-function heroScroll(root: HTMLElement) {
-  const hero = $('#hero', root)!;
-  sunFollow(hero);
-  if (prefersReduced()) return;
-  const tl = gsap.timeline({ scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } });
-  tl.to('.hero-img .ph-in', { scale: 1.12, ease: 'none' }, 0)
-    .to('.hero-img', { '--shade': 0.2, ease: 'none' }, 0)
-    .to('.hero-copy', { yPercent: -40, ease: 'none' }, 0)
-    .to('.sun-hero .sun-patch', { yPercent: 60, scaleY: 1.3, opacity: 0.4, ease: 'none' }, 0);
+let bp: Blueprint | null = null;
+
+function hero(root: HTMLElement) {
+  const sec = $('#hero', root)!, stage = $('#hero-stage', sec)!, toggle = $('#hero-toggle', sec)!;
+  bp = blueprint(stage);
+  toggle.addEventListener('click', () => {
+    const on = toggle.getAttribute('aria-pressed') !== 'true';
+    toggle.setAttribute('aria-pressed', String(on));
+    bp?.showDrawing(on);
+  });
+  const cta = $('.cta', root);
+  if (cta) sunFollow(cta, 12);
+  if (prefersReduced()) return () => { bp?.destroy(); bp = null; };
+  const tl = gsap.timeline({ scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom top', scrub: true } });
+  tl.to(stage, { yPercent: 18, scale: 1.06, ease: 'none' }, 0)
+    .to('.hero-copy', { yPercent: -30, opacity: 0.2, ease: 'none' }, 0)
+    .to('.hero-shade', { opacity: 1.4, ease: 'none' }, 0);
+  return () => { bp?.destroy(); bp = null; };
 }
 
 function gallery(root: HTMLElement) {
@@ -386,10 +402,8 @@ function progress(root: HTMLElement) {
 function setHeroInitial(root: HTMLElement) {
   if (prefersReduced()) return;
   gsap.set($$('.hero-title .hl > span', root), { yPercent: 110 });
-  gsap.set('.hero-img', { clipPath: 'inset(100% 0% 0% 0%)' });
-  gsap.set('.hero-img .ph-in', { scale: 1.25 });
+  gsap.set('.hero-stage', { scale: 1.08 });
   gsap.set(['.hero-sub', '.hero-row .btn', '.hero-cap'], { opacity: 0, y: 20 });
-  gsap.set('.sun-hero', { clipPath: 'inset(0% 100% 0% 0%)' });
 }
 
 export function homePage(): Page {
@@ -400,7 +414,7 @@ export function homePage(): Page {
     render,
     mount(root) {
       setHeroInitial(root);
-      heroScroll(root);
+      const c0 = hero(root);
       standardReveals(root);
       gallery(root);
       stack(root);
@@ -408,14 +422,15 @@ export function homePage(): Page {
       night(root);
       progress(root);
       const c1 = marquee(root), c2 = photoWall(root), c3 = journalFloat(root), c4 = magnetic(root);
-      return () => { c1?.(); c2?.(); c3?.(); c4(); document.body.classList.remove('inverted'); };
+      return () => { c0(); c1?.(); c2?.(); c3?.(); c4(); document.body.classList.remove('inverted'); };
     },
     intro(root) {
-      return gsap.timeline()
-        .to('.sun-hero', { clipPath: 'inset(0% 0% 0% 0%)', duration: 2.4, ease: ease.architect }, 0)
-        .to('.hero-img', { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.6, ease: ease.architect }, 0.1)
-        .to('.hero-img .ph-in', { scale: 1, duration: 2.4, ease: ease.settle }, 0.1)
-        .to($$('.hero-title .hl > span', root), { yPercent: 0, duration: dur.large, stagger: 0.08, ease: ease.settle }, 0.35)
+      const tl = gsap.timeline()
+        .to('.hero-stage', { scale: 1, duration: 3, ease: ease.settle }, 0);
+      const reveal = bp?.intro(2.8);
+      if (reveal) tl.add(reveal, 0.15);
+      return tl
+        .to($$('.hero-title .hl > span', root), { yPercent: 0, duration: dur.large, stagger: 0.08, ease: ease.settle }, 0.6)
         .to(['.hero-sub', '.hero-row .btn', '.hero-cap'], { opacity: 1, y: 0, duration: 1, stagger: 0.1, ease: ease.settle }, 0.9);
     },
   };

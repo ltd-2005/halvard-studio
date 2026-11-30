@@ -62,7 +62,7 @@
 }
 .tpanel-title { overflow: hidden; font-family: var(--display); font-stretch: 125%; font-weight: 300; letter-spacing: -0.035em; font-size: clamp(44px, 8vw, 140px); line-height: 1; padding-bottom: 0.08em; }
 .tpanel-title span { display: inline-block; }
-.page-wrap { position: relative; }
+.page-wrap { position: relative; overflow-x: clip; }
 
 /* Preloader */
 .preloader { position: fixed; inset: 0; z-index: 90; background: #151716; color: #ECECE8; clip-path: inset(0 0 0 0); }
