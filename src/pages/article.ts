@@ -1,5 +1,5 @@
 import type { Page } from '../lib/types';
-import { gsap, ScrollTrigger, ease, split, standardReveals } from '../lib/motion';
+import { gsap, ScrollTrigger, standardReveals } from '../lib/motion';
 import { $, $$, esc, ph } from '../lib/dom';
 import { icon } from '../lib/icons';
 import { prefersReduced } from '../lib/env';
@@ -29,7 +29,7 @@ function render(a: Article) {
       ${a.sections.map((s, k) => `
         <h2 id="${id(s.h)}" class="display d-s" data-reveal="lines">${esc(s.h)}</h2>
         ${s.p.map((p) => `<p>${esc(p)}</p>`).join('')}
-        ${k === 0 ? `<blockquote class="pull display d-m" data-pull>${esc(a.quote)}</blockquote>` : ''}
+        ${k === 0 ? `<blockquote class="pull display d-m" data-pull data-slide-words>${esc(a.quote)}</blockquote>` : ''}
         ${k === 1 ? `<figure class="ar-fig">${ph(`${a.title}, detail`, [a.tones[1], a.tones[0]], '3/2', '', 'data-reveal-img')}</figure>` : ''}
       `).join('')}
     </div>
@@ -61,9 +61,6 @@ export function articlePage(slug: string): Page | null {
         ScrollTrigger.create({ trigger: `#${l.dataset.to}`, start: 'top 50%', endTrigger: links[links.indexOf(l) + 1] ? `#${links[links.indexOf(l) + 1].dataset.to}` : '.ar-text', end: links[links.indexOf(l) + 1] ? 'top 50%' : 'bottom 50%', onToggle: (st) => l.classList.toggle('on', st.isActive) });
       });
       if (prefersReduced()) return;
-      const q = $('[data-pull]', root)!;
-      const s = split(q, 'words');
-      gsap.from(s.words, { opacity: 0, y: 20, filter: 'blur(6px)', duration: 0.9, stagger: 0.06, ease: ease.settle, scrollTrigger: { trigger: q, start: 'top 75%' } });
     },
   };
 }

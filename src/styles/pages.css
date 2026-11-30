@@ -184,8 +184,9 @@
 .quote-img { grid-column: 1 / 4; }
 .quote-body { grid-column: 5 / 13; display: grid; gap: 32px; }
 .quote-body blockquote { margin: 0; font-stretch: 112%; }
-.quote-body figcaption { display: grid; gap: 2px; }
-.quote-body figcaption span { color: var(--fg-3); }
+.quote-body figcaption { display: grid; gap: 2px; font-size: 14px; line-height: 1.4; }
+.quote-body figcaption strong { font-weight: 500; }
+.quote-body figcaption span { color: var(--fg-3); font-size: 13px; }
 @media (max-width: 767px) { .quote-fig { grid-template-columns: 1fr; row-gap: 32px; } .quote-img { grid-column: 1; width: 60%; } .quote-body { grid-column: 1; } }
 
 /* Home: journal teaser */

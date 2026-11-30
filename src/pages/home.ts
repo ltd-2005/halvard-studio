@@ -44,7 +44,7 @@ function render() {
   </section>
 
   <section class="statement section wrap">
-    <p class="display d-m st-text" data-scrub-words>We draw slowly, build carefully, and leave space for the day to do its work.</p>
+    <p class="display d-m st-text" data-slide-words>We draw slowly, build carefully, and leave space for the day to do its work.</p>
     <div class="st-img st-a" data-parallax="-0.12">${ph('Oak stair at Villa Naust', ['#B89A72', '#4E4436'], '4/5', '', 'data-reveal-img')}</div>
     <div class="st-img st-b" data-parallax="0.14">${ph('Lime wall, The Lime House', ['#E2DDD2', '#A59E90'], '1/1', 'light', 'data-reveal-img')}</div>
     <p class="st-note body-l" data-fade>Fourteen architects and interior architects at one long table on Strandgade. We take on six or seven projects a year, so each one gets the time it needs.</p>
@@ -134,7 +134,7 @@ function render() {
     <figure class="quote-fig">
       <div class="quote-img" data-parallax="-0.08">${ph('The bar inside the kiln, Kiln Hotel', ['#764835', '#D0B38C'], '4/5', '', 'data-reveal-img')}</div>
       <div class="quote-body">
-        <blockquote class="display d-m" data-reveal="lines">“${esc(quote.text)}”</blockquote>
+        <blockquote class="display d-m" data-slide-words>“${esc(quote.text)}”</blockquote>
         <figcaption data-fade><strong>${esc(quote.name)}</strong><span>${esc(quote.role)}</span></figcaption>
       </div>
     </figure>

@@ -138,10 +138,40 @@ export function magnetic(root: ParentNode) {
   return () => cleanups.forEach((f) => f());
 }
 
+/**
+ * Big quote blocks: each word slides in from whichever side of the screen it sits closer to,
+ * in reading order. Words near the edges travel further than words near the middle.
+ */
+export function slideWords(root: ParentNode) {
+  if (prefersReduced()) return;
+  $$('[data-slide-words]', root).forEach((el) => {
+    const words = split(el, 'words').words as HTMLElement[];
+    words.forEach((w) => { w.style.display = 'inline-block'; });
+    const offsets = () => words.map((w) => {
+      const r = w.getBoundingClientRect();
+      const d = (r.left + r.width / 2 - innerWidth / 2) / (innerWidth / 2);
+      return (d < 0 ? -1 : 1) * (60 + Math.abs(d) * 160);
+    });
+    let xs = offsets();
+    gsap.set(words, { x: (i: number) => xs[i], opacity: 0 });
+    ScrollTrigger.create({
+      trigger: el, start: 'top 78%', once: true,
+      onEnter: () => {
+        gsap.set(words, { x: 0 });
+        xs = offsets();
+        gsap.fromTo(words, { x: (i: number) => xs[i], opacity: 0, filter: 'blur(8px)' }, {
+          x: 0, opacity: 1, filter: 'blur(0px)', duration: 1.1, ease: ease.settle, stagger: 0.045, clearProps: 'filter,transform',
+        });
+      },
+    });
+  });
+}
+
 /** Runs the standard set of scroll reveals for a freshly rendered page. */
 export function standardReveals(root: ParentNode) {
   revealText(root);
   scrubWords(root);
+  slideWords(root);
   revealImages(root);
   parallax(root);
   hairlines(root);
