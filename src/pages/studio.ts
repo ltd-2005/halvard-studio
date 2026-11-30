@@ -1,12 +1,24 @@
 import type { Page } from '../lib/types';
 import { gsap, ScrollTrigger, ease, standardReveals, magnetic } from '../lib/motion';
-import { $, $$, esc, ph } from '../lib/dom';
+import { $, $$, esc, pad, ph } from '../lib/dom';
 import { icon } from '../lib/icons';
 import { prefersReduced } from '../lib/env';
 import { stopScroll, startScroll } from '../lib/scroll';
-import { team, timeline, process, awards, studio } from '../data';
+import { team, timeline, process, awards, studio, projects, articles } from '../data';
 
-const portraitTones: [string, string][] = [['#8D8579', '#3F3B35'], ['#7E8279', '#363833'], ['#958A7A', '#4A443B'], ['#6F7470', '#2F322F'], ['#9A8F80', '#4B463E'], ['#868A84', '#3A3D39'], ['#8F8678', '#433F37']];
+const groupShot: [string, [string, string]] = ['The whole studio at the long table on Strandgade', ['#6E6A62', '#CFC8BA']];
+const fromProject = (slug: string): [string, [string, string]] => { const p = projects.find((x) => x.slug === slug)!; return [p.shots.full, p.tones]; };
+const fromArticle = (slug: string): [string, [string, string]] => { const a = articles.find((x) => x.slug === slug)!; return [a.image, a.tones]; };
+/* One photograph per year, drawn from the site's shared set. 2014 is the only picture used just here. */
+const timelineShot: [string, [string, string]][] = [
+  fromArticle('why-we-still-draw-by-hand'),
+  ['The summer house on Møn, finished in 2014', ['#5E6B58', '#D3CFBF']],
+  fromArticle('fourteen-at-one-table'),
+  fromProject('the-reading-room'),
+  fromProject('pavilion-for-still-water'),
+  groupShot,
+];
+
 
 function render() {
   return `
@@ -15,7 +27,7 @@ function render() {
     <p class="lede" data-fade data-now data-delay="0.5">Halvard Studio was founded in 2011 by Ingrid Halvard and Tomas Rehn. We design private houses, rooms for the public, small hotels and restorations, mostly in Denmark and southern Sweden.</p>
   </section>
   <figure class="st-group">
-    <div class="st-group-in" data-parallax="0.08">${ph('The whole studio at the long table on Strandgade', ['#6E6A62', '#CFC8BA'], '21/9', '', 'data-reveal-img="center" data-now')}</div>
+    <div class="st-group-in" data-parallax="0.08">${ph(...groupShot, '21/9', '', 'data-reveal-img="center" data-now')}</div>
   </figure>
 
   <section class="how section wrap" id="how" aria-labelledby="how-h">
@@ -33,7 +45,7 @@ function render() {
       <div class="tl-stage">
         ${timeline.map((t, i) => `
         <article class="tl-item${i === 0 ? ' is-on' : ''}" data-i="${i}">
-          ${ph(t.title, t.tones, '4/5')}
+          ${ph(...timelineShot[i], '4/5')}
           <div class="tl-txt"><p class="mono">${t.year}</p><h3 class="display d-s">${esc(t.title)}</h3><p>${esc(t.text)}</p></div>
         </article>`).join('')}
       </div>
@@ -46,8 +58,11 @@ function render() {
     <ul class="team-grid" id="team-grid">
       ${team.map((m, i) => `
       <li><button class="person" data-i="${i}" data-cursor="open" aria-haspopup="dialog">
-        ${ph(`Portrait of ${m.name}`, portraitTones[i % portraitTones.length], '4/5')}
-        <span class="person-txt"><strong>${esc(m.name)}</strong><span>${esc(m.role)}</span></span>
+        <span class="mono person-n">${pad(i + 1)}</span>
+        <strong class="person-name">${esc(m.name)}</strong>
+        <span class="person-role">${esc(m.role)}</span>
+        <span class="mono person-since">Since ${m.since}</span>
+        <span class="person-arrow" aria-hidden="true">${icon.arrowRight}</span>
       </button></li>`).join('')}
     </ul>
   </section>
@@ -122,7 +137,7 @@ function teamPanel(root: HTMLElement) {
   const open = (i: number, from: HTMLElement) => {
     opener = from;
     const m = team[i];
-    body.innerHTML = `${ph(`Portrait of ${m.name}`, portraitTones[i % portraitTones.length], '4/5', 'panel-ph')}<p class="mono">${esc(m.role)}, since ${m.since}</p><h2 class="display d-m" id="panel-name">${esc(m.name)}</h2><p class="body-l">${esc(m.bio)}</p>`;
+    body.innerHTML = `<p class="mono panel-n">${pad(i + 1)} / ${pad(team.length)}</p><p class="mono">${esc(m.role)}, since ${m.since}</p><h2 class="display d-m" id="panel-name">${esc(m.name)}</h2><p class="body-l">${esc(m.bio)}</p>`;
     panel.hidden = false; scrim.hidden = false; stopScroll();
     closeBtn.focus();
     if (prefersReduced()) return;

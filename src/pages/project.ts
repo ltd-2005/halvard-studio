@@ -13,7 +13,7 @@ function render(p: Project, i: number) {
   const t = p.tones;
   return `
   <section class="p-hero">
-    ${ph(p.shots.full, t, 'auto', 'p-hero-img')}
+    <button class="p-open p-hero-open" data-k="0" data-cursor="open" aria-label="Open photograph: ${esc(p.shots.full)}">${ph(p.shots.full, t, 'auto', 'p-hero-img')}</button>
   </section>
   <section class="p-head wrap">
     <p class="mono p-kicker" data-p-meta>${pad(i + 1)} / 08 &nbsp; ${esc(p.type)}</p>
@@ -29,19 +29,14 @@ function render(p: Project, i: number) {
     <p class="display d-s p-intro-text" data-scrub-words>${esc(p.intro)}</p>
   </section>
 
-  <figure class="p-full">${ph(p.shots.full, t, '16/9', '', 'data-reveal-img')}</figure>
+  <figure class="p-full"><button class="p-open" data-k="1" data-cursor="open" aria-label="Open photograph: ${esc(p.shots.pairA)}">${ph(p.shots.pairA, t, '16/9', '', 'data-reveal-img')}</button></figure>
 
-  <section class="p-pair section wrap">
-    <figure class="pa" data-parallax="-0.06">${ph(p.shots.pairA, t, '3/2', '', 'data-reveal-img')}<figcaption>${esc(p.shots.pairA)}</figcaption></figure>
-    <figure class="pb" data-parallax="0.1">${ph(p.shots.pairB, [t[1], t[0]], '4/5', '', 'data-reveal-img="right"')}<figcaption>${esc(p.shots.pairB)}</figcaption></figure>
-  </section>
-
-  <section class="p-text wrap">
+  <section class="p-text section wrap">
     ${p.body.map((b) => `<p class="body-l" data-fade>${esc(b)}</p>`).join('')}
   </section>
 
   <section class="p-tall section wrap">
-    <figure>${ph(p.shots.tall, [t[0], t[1]], '4/5', '', 'data-reveal-img')}<figcaption class="lede">${esc(p.shots.tallCaption)}</figcaption></figure>
+    <figure><button class="p-open" data-k="2" data-cursor="open" aria-label="Open photograph: ${esc(p.shots.tall)}">${ph(p.shots.tall, t, '4/5', '', 'data-reveal-img')}</button><figcaption class="lede">${esc(p.shots.tallCaption)}</figcaption></figure>
   </section>
 
   ${p.before && p.after ? `
@@ -49,19 +44,12 @@ function render(p: Project, i: number) {
     <div class="p-sub"><h2 class="display d-m" id="ba-h" data-reveal="lines">Before and after</h2><p class="lede" data-fade>Drag the handle to compare the salon before work began and after restoration.</p></div>
     <div class="ba" id="ba" data-cursor="drag">
       ${ph(p.before, ['#B9B4AA', '#8C877D'], '16/9', 'ba-before light')}
-      ${ph(p.after, t, '16/9', 'ba-after')}
+      ${ph(p.shots.pairA, t, '16/9', 'ba-after')}
       <div class="ba-handle" id="ba-handle"><span>${icon.arrows}</span></div>
       <input class="ba-range" id="ba-range" type="range" min="0" max="100" value="50" aria-label="Before and after comparison, percentage of the restored image shown">
       <span class="ba-tag mono ba-l">Before</span><span class="ba-tag mono ba-r">After</span>
     </div>
   </section>` : ''}
-
-  <section class="p-gal section" aria-labelledby="gal-h">
-    <div class="wrap p-sub"><h2 class="display d-m" id="gal-h" data-reveal="lines">Gallery</h2><p class="lede" data-fade>${p.gallery.length} more photographs from ${esc(p.photographer)}.</p></div>
-    <div class="gal-strip wrap" data-fade-group>
-      ${p.gallery.map((g, k) => `<button class="gal-item" data-k="${k}" data-cursor="open" aria-label="Open photograph: ${esc(g)}">${ph(g, k % 2 ? [t[1], t[0]] : t, k % 3 === 0 ? '4/5' : '3/2')}</button>`).join('')}
-    </div>
-  </section>
 
   <section class="p-plan section wrap" aria-labelledby="plan-h">
     <div class="p-sub"><h2 class="display d-m" id="plan-h" data-reveal="lines">Plan</h2><p class="lede" data-fade>Ground floor. Hover or tab through the rooms for names and areas.</p></div>
@@ -153,14 +141,14 @@ function plan(root: HTMLElement) {
 
 function lightbox(root: HTMLElement, p: Project) {
   const lb = $('#lightbox', root)!, stage = $('#lb-stage', lb)!, cap = $('#lb-cap', lb)!;
-  const items = $$('.gal-item', root);
+  const items = $$('.p-open', root);
+  const shots = [p.shots.full, p.shots.pairA, p.shots.tall];
   let k = 0, opener: HTMLElement | null = null;
   const draw = (dir = 0) => {
-    const tones = (k % 2 ? [p.tones[1], p.tones[0]] : p.tones) as [string, string];
     const old = stage.firstElementChild;
-    stage.insertAdjacentHTML('beforeend', ph(p.gallery[k], tones, k % 3 === 0 ? '4/5' : '3/2', 'lb-img'));
+    stage.insertAdjacentHTML('beforeend', ph(shots[k], p.tones, k === 2 ? '4/5' : '3/2', 'lb-img'));
     const fresh = stage.lastElementChild!;
-    cap.textContent = `${pad(k + 1)} / ${pad(p.gallery.length)}   ${p.gallery[k]}`;
+    cap.textContent = `${pad(k + 1)} / ${pad(shots.length)}   ${shots[k]}`;
     if (prefersReduced()) { old?.remove(); return; }
     gsap.fromTo(fresh, { clipPath: dir >= 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.9, ease: ease.architect, onComplete: () => old?.remove() });
     gsap.fromTo(fresh.querySelector('.ph-in'), { scale: 1.2, xPercent: dir * 8 }, { scale: 1, xPercent: 0, duration: 1.1, ease: ease.settle });
@@ -175,7 +163,7 @@ function lightbox(root: HTMLElement, p: Project) {
     if (prefersReduced()) return done();
     gsap.to(lb, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.6, ease: ease.architect, onComplete: done });
   };
-  const step = (d: number) => { k = (k + d + p.gallery.length) % p.gallery.length; draw(d); };
+  const step = (d: number) => { k = (k + d + shots.length) % shots.length; draw(d); };
   items.forEach((b) => b.addEventListener('click', () => open(Number(b.dataset.k), b)));
   $('#lb-close', lb)!.addEventListener('click', close);
   $('#lb-prev', lb)!.addEventListener('click', () => step(-1));

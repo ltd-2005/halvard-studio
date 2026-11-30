@@ -17,8 +17,7 @@ export interface Project {
   lead: string;
   intro: string;
   body: string[];
-  shots: { full: string; pairA: string; pairB: string; tall: string; tallCaption: string };
-  gallery: string[];
+  shots: { full: string; pairA: string; tall: string; tallCaption: string };
   materials: { name: string; supplier: string; tone: string }[];
   rooms: Room[];
   before?: string;
@@ -65,8 +64,7 @@ export const projects: Project[] = [
       'The family asked for a house that would feel the same in February as in June. We answered with thick walls, small openings to the north and one long window to the west, where the sea is.',
       'The concrete was cast against rough spruce boards and left as it came out of the formwork. The oak floors run continuously through all four levels, so the steps read as furniture rather than as stairs.',
     ],
-    shots: { full: 'West elevation at dusk, all rooms lit', pairA: 'Living room, afternoon light on board-marked concrete', pairB: 'Oak stair between the second and third level', tall: 'Entrance hall seen from the street door', tallCaption: 'The entrance hall is the darkest room in the house. Everything after it gets brighter.' },
-    gallery: ['Kitchen at breakfast', 'Window seat, west wall', 'Bathroom in lime plaster', 'Beech trees from the bedroom', 'Garden steps', 'Roof edge in zinc'],
+    shots: { full: 'West elevation at dusk, all rooms lit', pairA: 'Living room, afternoon light on board-marked concrete', tall: 'Entrance hall seen from the street door', tallCaption: 'The entrance hall is the darkest room in the house. Everything after it gets brighter.' },
     materials: [
       { name: 'Oak', supplier: 'Skovgaard Eg, Jutland', tone: T.oak },
       { name: 'Lime plaster', supplier: 'Hvidsten Kalk', tone: T.lime },
@@ -86,8 +84,7 @@ export const projects: Project[] = [
       'Every wall was replastered by hand in hot-mixed lime, in three coats over eleven weeks. Lime takes its time to cure, and it lets the old brick breathe in a way gypsum never did.',
       'New work is kept plain and easy to tell apart: a steel stair, oak joinery without mouldings, and lighting set into the window reveals instead of the ceilings.',
     ],
-    shots: { full: 'Street facade on Mejlgade after restoration', pairA: 'Second floor salon with restored floorboards', pairB: 'New steel stair against the old brick', tall: 'Lime-washed stairwell, looking up', tallCaption: 'The stairwell took three coats of lime and one long summer to dry.' },
-    gallery: ['Salon doors, restored', 'Window reveal with integrated light', 'Kitchen in oak and lime', 'Attic before insulation', 'Hand-planed floorboards', 'Courtyard wall'],
+    shots: { full: 'Street facade on Mejlgade after restoration', pairA: 'Second floor salon with restored floorboards', tall: 'Lime-washed stairwell, looking up', tallCaption: 'The stairwell took three coats of lime and one long summer to dry.' },
     materials: [
       { name: 'Lime plaster', supplier: 'Hvidsten Kalk', tone: T.lime },
       { name: 'Reclaimed pine', supplier: 'Genbrugstræ Aarhus', tone: '#C2A27A' },
@@ -109,8 +106,7 @@ export const projects: Project[] = [
       'The association wanted a place where people would stay longer than they planned. We made the room a little too big for the number of chairs in it, and kept the window low enough to see the water while sitting.',
       'The roof is larch on glulam beams, lined underneath with perforated oak panels tuned for spoken voice and small ensembles.',
     ],
-    shots: { full: 'The pavilion from across the lake, early morning', pairA: 'The long window at seated height', pairB: 'Rain pool along the north wall', tall: 'Larch roof and oak ceiling panels', tallCaption: 'The ceiling panels are perforated at three densities, depending on where people sit.' },
-    gallery: ['Entrance path through the heather', 'Concert setup for twelve', 'Reading chairs by the window', 'Roof edge and rain chain', 'Lake in fog', 'Night view with one lamp'],
+    shots: { full: 'The pavilion from across the lake, early morning', pairA: 'The long window at seated height', tall: 'Larch roof and oak ceiling panels', tallCaption: 'The ceiling panels are perforated at three densities, depending on where people sit.' },
     materials: [
       { name: 'Larch', supplier: 'Thy Skovdistrikt', tone: T.larch },
       { name: 'Oak', supplier: 'Skovgaard Eg, Jutland', tone: T.oak },
@@ -130,8 +126,7 @@ export const projects: Project[] = [
       'Most of the old brick stayed exposed, cleaned with water and soft brushes and nothing stronger. Where new walls were needed we used lime render in a colour mixed from the brickworks’ own clay.',
       'Guest rooms are small and calm: an oak bed platform, a window seat, a bath behind a linen curtain. The views do the rest.',
     ],
-    shots: { full: 'The brickworks from the beach at low sun', pairA: 'Guest room with window seat', pairB: 'Bar inside the old kiln', tall: 'Corridor in a former drying shed', tallCaption: 'The corridors follow the old drying sheds, 84 metres end to end.' },
-    gallery: ['Lobby fireplace', 'Breakfast in the dining hall', 'Brick vault over the bar', 'Bath behind linen', 'Sauna on the dunes', 'Chimney at dusk'],
+    shots: { full: 'The brickworks from the beach at low sun', pairA: 'Guest room with window seat', tall: 'Corridor in a former drying shed', tallCaption: 'The corridors follow the old drying sheds, 84 metres end to end.' },
     materials: [
       { name: 'Reclaimed brick', supplier: 'Hasle Teglværk', tone: T.brick },
       { name: 'Lime render', supplier: 'Hvidsten Kalk', tone: '#D9C3A6' },
@@ -151,8 +146,7 @@ export const projects: Project[] = [
       'The building was a 1950s print works with a failing roof. We replaced it with five north-facing sawtooth bays, so the makers never work in direct sun and never need lights on during the day.',
       'All of the joinery was made in the workshop itself, during the eight months of construction.',
     ],
-    shots: { full: 'Sawtooth roof from the courtyard', pairA: 'Workshop floor under the north light', pairB: 'Glass wall between workshop and office', tall: 'Timber store along the east wall', tallCaption: 'Timber is stored where the makers can see it from their benches.' },
-    gallery: ['Long table at lunch', 'Ash bench detail', 'Tool wall', 'Office corner', 'Courtyard gate', 'Finished chairs waiting'],
+    shots: { full: 'Sawtooth roof from the courtyard', pairA: 'Workshop floor under the north light', tall: 'Timber store along the east wall', tallCaption: 'Timber is stored where the makers can see it from their benches.' },
     materials: [
       { name: 'Ash', supplier: 'Ask Møbelsnedkeri', tone: T.ash },
       { name: 'Polished concrete', supplier: 'Brdr. Holm Beton', tone: '#9C9C96' },
@@ -172,8 +166,7 @@ export const projects: Project[] = [
       'Outside it is clad in untreated larch that has already turned silver on the weather side. Inside the walls are lime plaster and the floors are wide oak boards, oiled and nothing more.',
       'The family uses the house from April to October. In winter it is closed, and the shutters fold over the glass.',
     ],
-    shots: { full: 'The house on the ridge from the sea', pairA: 'Living room at the first bend', pairB: 'Larch cladding, weather side', tall: 'Bedroom looking north over the rock', tallCaption: 'The bedrock runs under the bedroom floor, visible through a glass panel.' },
-    gallery: ['Terrace at the second bend', 'Folding shutters closed', 'Outdoor shower', 'Kitchen window', 'Path down to the water', 'Moss on granite'],
+    shots: { full: 'The house on the ridge from the sea', pairA: 'Living room at the first bend', tall: 'Bedroom looking north over the rock', tallCaption: 'The bedrock runs under the bedroom floor, visible through a glass panel.' },
     materials: [
       { name: 'Larch', supplier: 'Thy Skovdistrikt', tone: T.larch },
       { name: 'Lime plaster', supplier: 'Hvidsten Kalk', tone: T.lime },
@@ -193,8 +186,7 @@ export const projects: Project[] = [
       'The depot had been empty for twenty years. We cleaned and repainted the trusses, insulated the roof from above and kept the brick walls bare inside.',
       'Shelving is low so the whole room can be seen from the door. Children’s books are at the far end, where the noise matters least.',
     ],
-    shots: { full: 'The depot facade on a winter evening', pairA: 'Reading room under the trusses', pairB: 'Tram rails set into the new floor', tall: 'Clerestory light on the north wall', tallCaption: 'The clerestory faces north, so the light stays soft on the pages all day.' },
-    gallery: ['Children’s corner', 'Study tables by the brick wall', 'Returns desk', 'Archive stairs', 'Entrance canopy', 'Late opening, Thursday'],
+    shots: { full: 'The depot facade on a winter evening', pairA: 'Reading room under the trusses', tall: 'Clerestory light on the north wall', tallCaption: 'The clerestory faces north, so the light stays soft on the pages all day.' },
     materials: [
       { name: 'Painted steel', supplier: 'Smedien Vest', tone: '#4F5554' },
       { name: 'Oak', supplier: 'Skovgaard Eg, Jutland', tone: T.oak },
@@ -214,8 +206,7 @@ export const projects: Project[] = [
       'The folds are not decoration. They stiffen a 16 metre span without columns, and they channel rain to two spouts at the gable ends.',
       'It was the first house we built from foundation to furniture, and it set the way we have worked since.',
     ],
-    shots: { full: 'The folded roof over the fields', pairA: 'Kitchen under the deepest fold', pairB: 'Rain spout at the west gable', tall: 'Oak wall and sliding door', tallCaption: 'Every oak board in the house came from one tree, felled in 2017.' },
-    gallery: ['Underside of the roof', 'Garden room', 'Bath in concrete', 'Sliding door detail', 'Winter field', 'Fireplace'],
+    shots: { full: 'The folded roof over the fields', pairA: 'Kitchen under the deepest fold', tall: 'Oak wall and sliding door', tallCaption: 'Every oak board in the house came from one tree, felled in 2017.' },
     materials: [
       { name: 'Board-marked concrete', supplier: 'Brdr. Holm Beton', tone: T.concrete },
       { name: 'Oak', supplier: 'Skovgaard Eg, Jutland', tone: T.oak },

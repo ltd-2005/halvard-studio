@@ -4,13 +4,38 @@ import { $, $$, esc, pad, ph, clamp } from '../lib/dom';
 import { icon } from '../lib/icons';
 import { prefersReduced, finePointer } from '../lib/env';
 import { lenis } from '../lib/scroll';
-import { projects, categories, articles, wall, wallTones, quote } from '../data';
+import { projects, categories, articles, quote } from '../data';
+
+/* The site runs on a fixed set of photographs (three per project, the journal covers, a few studio
+   pictures). Home reuses them; this picks one by project and shot. */
+type Shot = 'full' | 'pairA' | 'tall';
+const shot = (slug: string, k: Shot): [string, [string, string]] => {
+  const p = projects.find((x) => x.slug === slug)!;
+  return [p.shots[k], p.tones];
+};
+const cover = (slug: string): [string, [string, string]] => {
+  const a = articles.find((x) => x.slug === slug)!;
+  return [a.image, a.tones];
+};
+const typeShot: Record<string, [string, [string, string]]> = {
+  Houses: shot('house-on-the-ridge', 'full'),
+  Cultural: shot('pavilion-for-still-water', 'pairA'),
+  Hospitality: shot('kiln-hotel', 'pairA'),
+  Restoration: shot('the-lime-house', 'full'),
+  Workspace: shot('studio-ash', 'full'),
+};
+const wallShots: [string, [string, string]][] = [
+  shot('fold-house', 'full'), shot('studio-ash', 'tall'), shot('kiln-hotel', 'full'), shot('the-lime-house', 'tall'),
+  shot('house-on-the-ridge', 'full'), cover('lime-is-slow'), cover('fourteen-at-one-table'), shot('villa-naust', 'pairA'),
+  shot('pavilion-for-still-water', 'tall'), cover('why-we-still-draw-by-hand'), shot('the-reading-room', 'tall'), cover('the-north-light-problem'),
+  shot('kiln-hotel', 'tall'), cover('notes-on-board-marked-concrete'),
+];
 
 const featured = ['pavilion-for-still-water', 'kiln-hotel', 'the-lime-house'].map((s) => projects.find((p) => p.slug === s)!);
 const principles = [
-  { n: '1', h: 'Light', p: 'We plan every house around the shortest day of the year. Windows go where the low winter sun can reach deep into the rooms.', img: 'Low December sun across a lime wall', tones: ['#CFC9BC', '#7D776B'] as [string, string] },
-  { n: '2', h: 'Material', p: 'Timber, lime, brick and concrete, left as they are and allowed to age. We use few materials and choose them with the people who build.', img: 'Oak, lime and zinc samples on the long table', tones: ['#B89A72', '#55493A'] as [string, string] },
-  { n: '3', h: 'Time', p: 'We take on six or seven projects a year. A house usually takes three years from first visit to keys, and we come back one year after that.', img: 'Fold House roof, five years on', tones: ['#878A82', '#3E403C'] as [string, string] },
+  { n: '1', h: 'Light', p: 'We plan every house around the shortest day of the year. Windows go where the low winter sun can reach deep into the rooms.', shot: shot('the-reading-room', 'tall') },
+  { n: '2', h: 'Material', p: 'Timber, lime, brick and concrete, left as they are and allowed to age. We use few materials and choose them with the people who build.', shot: cover('notes-on-board-marked-concrete') },
+  { n: '3', h: 'Time', p: 'We take on six or seven projects a year. A house usually takes three years from first visit to keys, and we come back one year after that.', shot: shot('fold-house', 'full') },
 ];
 const verbs = ['Listen', 'Draw', 'Model', 'Build', 'Return'];
 
@@ -45,8 +70,8 @@ function render() {
 
   <section class="statement section wrap">
     <p class="display d-m st-text" data-slide-words>We draw slowly, build carefully, and leave space for the day to do its work.</p>
-    <div class="st-img st-a" data-parallax="-0.12">${ph('Oak stair at Villa Naust', ['#B89A72', '#4E4436'], '4/5', '', 'data-reveal-img')}</div>
-    <div class="st-img st-b" data-parallax="0.14">${ph('Lime wall, The Lime House', ['#E2DDD2', '#A59E90'], '1/1', 'light', 'data-reveal-img')}</div>
+    <div class="st-img st-a" data-parallax="-0.12">${ph(...shot('villa-naust', 'pairA'), '4/5', '', 'data-reveal-img')}</div>
+    <div class="st-img st-b" data-parallax="0.14">${ph(...shot('the-lime-house', 'tall'), '1/1', 'light', 'data-reveal-img')}</div>
     <p class="st-note body-l" data-fade>Fourteen architects and interior architects at one long table on Strandgade. We take on six or seven projects a year, so each one gets the time it needs.</p>
   </section>
 
@@ -73,7 +98,7 @@ function render() {
     ${featured.map((p) => `
     <article class="stack-card">
       <div class="stack-inner">
-        <a class="stack-media" href="/projects/${p.slug}" data-shared data-cursor="view" tabindex="-1" aria-hidden="true">${ph(p.shots.full, p.tones, '16/9')}</a>
+        <a class="stack-media" href="/projects/${p.slug}" data-shared data-cursor="view" tabindex="-1" aria-hidden="true">${ph(p.shots.pairA, p.tones, '16/9')}</a>
         <div class="stack-text">
           <p class="mono">${esc(p.type)}, ${esc(p.location)}, ${p.year}</p>
           <h3 class="display d-l">${esc(p.title)}</h3>
@@ -90,7 +115,7 @@ function render() {
       ${categories.map((c, i) => {
         const n = projects.filter((p) => p.category === c.name).length;
         return `<a class="type${i === 0 ? ' is-open' : ''}" href="/projects?type=${c.name.toLowerCase()}" data-cursor="view" data-cursor-label="Filter">
-          ${ph(`${c.name}: ${projects.find((p) => p.category === c.name)!.shots.full}`, c.tones, 'auto')}
+          ${ph(...typeShot[c.name], 'auto')}
           <div class="type-txt"><h3>${c.name}</h3><span class="mono">${n} ${n === 1 ? 'project' : 'projects'}</span><p>${esc(c.line)}</p></div>
         </a>`;
       }).join('')}
@@ -106,7 +131,7 @@ function render() {
           <svg class="pr-num" viewBox="0 0 120 150" aria-hidden="true"><text x="4" y="138">${p.n}</text></svg>
           <h3 class="d-s display">${p.h}</h3>
           <p>${esc(p.p)}</p>
-          ${ph(p.img, p.tones, '3/1')}
+          ${ph(p.shot[0], p.shot[1], '3/1')}
         </div>`).join('')}
       </div>
     </section>
@@ -121,18 +146,18 @@ function render() {
   <section class="wall section" aria-labelledby="wall-h">
     <div class="wrap wall-head">
       <h2 class="display d-m" id="wall-h" data-reveal="lines">From the site and the studio</h2>
-      <p class="lede" data-fade>Formwork, card models, Friday review and a great deal of tracing paper. Drag to look around.</p>
+      <p class="lede" data-fade>Finished rooms, card models, Friday review and a great deal of tracing paper. Drag to look around.</p>
     </div>
     <div class="wall-view" id="wall-view" data-cursor="drag">
       <div class="wall-board" id="wall-board">
-        ${wall.map((w, i) => { const [x, y, wd, r] = wallLayout[i]; return `<div class="wall-tile" style="left:${x}px;top:${y}px;width:${wd}px" data-depth="${(0.4 + (i % 4) * 0.25).toFixed(2)}">${ph(w, wallTones[i], r, i === 3 || i === 13 ? 'light' : '')}</div>`; }).join('')}
+        ${wallShots.map((w, i) => { const [x, y, wd, r] = wallLayout[i]; return `<div class="wall-tile" style="left:${x}px;top:${y}px;width:${wd}px" data-depth="${(0.4 + (i % 4) * 0.25).toFixed(2)}">${ph(w[0], w[1], r, i === 3 ? 'light' : '')}</div>`; }).join('')}
       </div>
     </div>
   </section>
 
   <section class="quote section wrap" aria-label="Client">
     <figure class="quote-fig">
-      <div class="quote-img" data-parallax="-0.08">${ph('The bar inside the kiln, Kiln Hotel', ['#764835', '#D0B38C'], '4/5', '', 'data-reveal-img')}</div>
+      <div class="quote-img" data-parallax="-0.08">${ph(...shot('kiln-hotel', 'tall'), '4/5', '', 'data-reveal-img')}</div>
       <div class="quote-body">
         <blockquote class="display d-m" data-slide-words>“${esc(quote.text)}”</blockquote>
         <figcaption data-fade><strong>${esc(quote.name)}</strong><span>${esc(quote.role)}</span></figcaption>

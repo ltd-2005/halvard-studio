@@ -4,7 +4,23 @@ import { $, $$, esc, ph } from '../lib/dom';
 import { icon } from '../lib/icons';
 import { prefersReduced } from '../lib/env';
 import { scrollTo } from '../lib/scroll';
-import { articles, type Article } from '../data';
+import { articles, projects, type Article } from '../data';
+
+/* The inline figure reuses a project photograph that the article talks about. */
+const figFor: Record<string, [string, 'full' | 'pairA' | 'tall'] | 'group'> = {
+  'why-we-still-draw-by-hand': ['villa-naust', 'full'],
+  'lime-is-slow': ['the-lime-house', 'tall'],
+  'a-winter-on-bornholm': ['kiln-hotel', 'full'],
+  'the-north-light-problem': ['studio-ash', 'pairA'],
+  'fourteen-at-one-table': 'group',
+  'notes-on-board-marked-concrete': ['villa-naust', 'pairA'],
+};
+function figure(a: Article): [string, [string, string]] {
+  const f = figFor[a.slug];
+  if (!f || f === 'group') return ['The whole studio at the long table on Strandgade', ['#6E6A62', '#CFC8BA']];
+  const p = projects.find((x) => x.slug === f[0])!;
+  return [p.shots[f[1]], p.tones];
+}
 
 const id = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
@@ -30,7 +46,7 @@ function render(a: Article) {
         <h2 id="${id(s.h)}" class="display d-s" data-reveal="lines">${esc(s.h)}</h2>
         ${s.p.map((p) => `<p>${esc(p)}</p>`).join('')}
         ${k === 0 ? `<blockquote class="pull display d-m" data-pull data-slide-words>${esc(a.quote)}</blockquote>` : ''}
-        ${k === 1 ? `<figure class="ar-fig">${ph(`${a.title}, detail`, [a.tones[1], a.tones[0]], '3/2', '', 'data-reveal-img')}</figure>` : ''}
+        ${k === 1 ? `<figure class="ar-fig">${ph(...figure(a), '3/2', '', 'data-reveal-img')}<figcaption class="mono">${esc(figure(a)[0])}</figcaption></figure>` : ''}
       `).join('')}
     </div>
   </section>

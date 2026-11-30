@@ -21,7 +21,7 @@ The enquiry form on `/contact` posts to Netlify Forms under the name `enquiry`. 
 
 ## Where things live
 
-- `docs/image-prompts.md` has an image-generator prompt for every placeholder photograph.
+- `docs/image-prompts.md` has an image-generator prompt for each of the 34 photographs the site uses (the hero is separate).
 - `src/data.ts` holds every project, article, team member, award and the studio's contact details. Edit copy here.
 - `src/styles/base.css` has the colour tokens, type scale and the placeholder image style.
 - `src/lib/motion.ts` has the motion tokens and the shared scroll reveals.
