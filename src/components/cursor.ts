@@ -2,9 +2,9 @@ import { gsap, ease } from '../lib/motion';
 import { finePointer, prefersReduced } from '../lib/env';
 
 const labels: Record<string, string> = { view: 'View', drag: 'Drag', open: 'Open', next: 'Next' };
-const sizes: Record<string, number> = { view: 88, drag: 88, open: 88, next: 88, link: 6, hold: 72, default: 10 };
+const sizes: Record<string, number> = { view: 88, drag: 88, open: 88, next: 88, link: 8, hold: 72, default: 14 };
 
-/** Desktop-only cursor follower. The native cursor stays in place for assistive tech; this carries labels on top. */
+/** Desktop-only cursor. Replaces the native pointer with a dot (text fields keep their caret) and carries labels on top. */
 export function initCursor() {
   if (!finePointer.matches || prefersReduced()) return;
   const el = document.createElement('div');
@@ -12,6 +12,7 @@ export function initCursor() {
   el.setAttribute('aria-hidden', 'true');
   el.innerHTML = '<div class="cursor-ring"><span class="cursor-label"></span></div><svg class="cursor-hold" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg>';
   document.body.appendChild(el);
+  document.documentElement.classList.add('has-cursor');
   const ring = el.querySelector('.cursor-ring') as HTMLElement;
   const label = el.querySelector('.cursor-label') as HTMLElement;
   let x = innerWidth / 2, y = innerHeight / 2, cx = x, cy = y, state = '';
@@ -19,8 +20,8 @@ export function initCursor() {
   window.addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; el.classList.add('is-on'); }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => el.classList.remove('is-on'));
   gsap.ticker.add(() => {
-    cx += (x - cx) * 0.18;
-    cy += (y - cy) * 0.18;
+    cx += (x - cx) * 0.32;
+    cy += (y - cy) * 0.32;
     el.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
   });
 

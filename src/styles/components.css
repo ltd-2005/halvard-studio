@@ -78,7 +78,10 @@
 /* Cursor */
 .cursor { position: fixed; left: 0; top: 0; z-index: 80; pointer-events: none; mix-blend-mode: difference; opacity: 0; transition: opacity 0.3s; }
 .cursor.is-on { opacity: 1; }
-.cursor-ring { position: absolute; width: 10px; height: 10px; transform: translate(-50%, -50%); border-radius: 50%; background: #EDEDE9; display: grid; place-items: center; }
+/* With the custom cursor running, the dot is the only pointer. Text fields keep their caret. */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor input:not([type="range"], [type="radio"], [type="checkbox"], [type="submit"], [type="button"]), html.has-cursor textarea, html.has-cursor [contenteditable] { cursor: text !important; }
+.cursor-ring { position: absolute; width: 14px; height: 14px; transform: translate(-50%, -50%); border-radius: 50%; background: #EDEDE9; display: grid; place-items: center; }
 .cursor-label { font: 500 11px var(--text); letter-spacing: 0.1em; text-transform: uppercase; font-variant: small-caps; color: #151716; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .cursor[data-state='drag'] .cursor-label::before { content: '‹'; }
 .cursor[data-state='drag'] .cursor-label::after { content: '›'; }
