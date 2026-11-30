@@ -37,7 +37,7 @@ float seg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clamp
 void main() {
   // drift along a slow noise field so the trail wanders like water finding the grain of the paper
   vec2 q = uv * vec2(aspect, 1.0) * 3.0;
-  vec2 flow = vec2(fbm(q + time * 0.07) - 0.5, fbm(q + 17.3 - time * 0.05) - 0.5) * texel * 2.2;
+  vec2 flow = vec2(fbm(q + time * 0.07) - 0.5, fbm(q + 17.3 - time * 0.05) - 0.5) * texel * 1.6;
   flow.y -= texel.y * 0.18; // a hint of gravity
   vec2 s = uv - flow;
   float c = texture(prev, s).r;
@@ -47,7 +47,7 @@ void main() {
   m = max(m * dry - 0.0035, 0.0);                // drying out
   vec2 pa = vec2(uv.x * aspect, uv.y);
   float d = seg(pa, vec2(a.x * aspect, a.y), vec2(b.x * aspect, b.y));
-  float r = radius * (0.72 + 0.56 * fbm(pa * 7.0 + time * 0.6));
+  float r = radius * (0.84 + 0.32 * fbm(pa * 4.0 + time * 0.35));
   m += smoothstep(r, r * 0.15, d) * amount;
   o = vec4(clamp(m, 0.0, 1.0), 0.0, 0.0, 1.0);
 }`;
@@ -72,7 +72,7 @@ void main() {
   // intro: the drawing dissolves into the building in blots
   float intro = smoothstep(reveal - 0.12, reveal + 0.12, fbm(pa * 2.6 + 3.1) * 0.9 + 0.05);
   float w = max(m, max(1.0 - intro, all));
-  float t = w + grain * 0.28;
+  float t = w + grain * 0.2;
   float v = smoothstep(0.34, 0.5, t);
   float rim = smoothstep(0.27, 0.36, t) - v;      // wet edge on the photo side
 
@@ -183,7 +183,7 @@ export function blueprint(stage: HTMLElement): Blueprint {
     const dpr = Math.min(devicePixelRatio || 1, 1.75);
     W = Math.max(2, Math.round(r.width * dpr)); H = Math.max(2, Math.round(r.height * dpr));
     canvas.width = W; canvas.height = H;
-    const sw = Math.max(64, Math.round(r.width / 4)), sh = Math.max(64, Math.round(r.height / 4));
+    const sw = Math.max(64, Math.round(r.width / 3)), sh = Math.max(64, Math.round(r.height / 3));
     if (sw !== SW || sh !== SH) {
       SW = sw; SH = sh;
       if (ping) { gl.deleteTexture(ping.t); gl.deleteFramebuffer(ping.fb); gl.deleteTexture(pong.t); gl.deleteFramebuffer(pong.fb); }
@@ -205,12 +205,12 @@ export function blueprint(stage: HTMLElement): Blueprint {
   });
 
   // Pointer, in 0..1 with y up. The splat runs from where the pointer was last frame to where it is now.
-  const ptr = { x: 0.5, y: 0.5, px: 0.5, py: 0.5, speed: 0, active: false, last: -1e9 };
+  const ptr = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5, px: 0.5, py: 0.5, speed: 0, active: false, last: -1e9 };
   const setPtr = (cx: number, cy: number) => {
     const r = stage.getBoundingClientRect();
-    ptr.x = (cx - r.left) / r.width; ptr.y = 1 - (cy - r.top) / r.height;
+    ptr.tx = (cx - r.left) / r.width; ptr.ty = 1 - (cy - r.top) / r.height;
     const now = performance.now();
-    if (!ptr.active || now - ptr.last > 3500) { ptr.px = ptr.x; ptr.py = ptr.y; }
+    if (!ptr.active || now - ptr.last > 3500) { ptr.x = ptr.px = ptr.tx; ptr.y = ptr.py = ptr.ty; }
     ptr.active = true; ptr.last = now;
   };
   const onMove = (e: PointerEvent) => setPtr(e.clientX, e.clientY);
@@ -227,15 +227,18 @@ export function blueprint(stage: HTMLElement): Blueprint {
   io.observe(stage);
 
   const start = performance.now();
-  let raf = 0, alive = true;
+  let raf = 0, alive = true, prevNow = performance.now();
   const frame = (now: number) => {
     if (!alive) return;
     raf = requestAnimationFrame(frame);
     if (!visible || !ready || document.hidden) return;
     const time = (now - start) / 1000;
+    const dt = Math.min((now - prevNow) / 1000, 0.05); prevNow = now;
 
     // With nobody touching it, a slow ghost path wanders across the house as a hint.
     const idle = now - ptr.last > 3500;
+    // The blot trails the real pointer on a soft spring, so its path comes out as smooth curves.
+    if (!idle) { const k = 1 - Math.pow(0.74, dt * 60); ptr.x += (ptr.tx - ptr.x) * k; ptr.y += (ptr.ty - ptr.y) * k; }
     let ax = ptr.px, ay = ptr.py, bx = ptr.x, by = ptr.y, amount = 0;
     if (idle && state.reveal < 0.05) {
       const g = time * 0.32;
@@ -243,8 +246,8 @@ export function blueprint(stage: HTMLElement): Blueprint {
       const gy = 0.48 + 0.24 * Math.sin(g * 0.9 + 1.2);
       ax = ptr.px; ay = ptr.py; bx = gx; by = gy;
       amount = 0.16;
-      ptr.x = gx; ptr.y = gy;
-    } else if (ptr.active) {
+      ptr.x = ptr.tx = gx; ptr.y = ptr.ty = gy;
+    } else if (ptr.active || Math.hypot(ptr.tx - ptr.x, ptr.ty - ptr.y) > 0.002) {
       const d = Math.hypot((bx - ax) * (W / H), by - ay);
       ptr.speed += (Math.min(d * 40, 1) - ptr.speed) * 0.2;
       amount = 0.14 + ptr.speed * 0.45;
@@ -263,7 +266,7 @@ export function blueprint(stage: HTMLElement): Blueprint {
     gl.uniform1f(sim.u.dry, 0.982);
     gl.uniform2f(sim.u.a, ax, ay);
     gl.uniform2f(sim.u.b, bx, by);
-    gl.uniform1f(sim.u.radius, 0.085 + ptr.speed * 0.035);
+    gl.uniform1f(sim.u.radius, 0.128 + ptr.speed * 0.05);
     gl.uniform1f(sim.u.amount, amount);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     [ping, pong] = [pong, ping];
