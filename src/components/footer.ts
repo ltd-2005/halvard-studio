@@ -1,4 +1,4 @@
-import { gsap, ease, split } from '../lib/motion';
+import { gsap, ease, split, ScrollTrigger } from '../lib/motion';
 import { scrollTo } from '../lib/scroll';
 import { $, esc } from '../lib/dom';
 import { icon } from '../lib/icons';
@@ -33,9 +33,25 @@ export function initFooter() {
   setInterval(tick, 1000);
   $('#to-top')!.addEventListener('click', () => scrollTo(0, 2.2));
 
-  if (prefersReduced()) return;
   const word = $('#foot-word')!;
+  const foot = $('#footer')!;
+  // Size the wordmark to the exact width of the footer, whatever the font and viewport do.
+  // Watching both the footer and the word catches resizes and the moment the web font arrives.
+  const fit = () => {
+    const cs = getComputedStyle(foot);
+    const target = (foot.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) * 0.99;
+    const w = word.getBoundingClientRect().width;
+    if (!target || !w || Math.abs(w - target) < 1) return;
+    word.style.fontSize = `${parseFloat(getComputedStyle(word).fontSize) * target / w}px`;
+    ScrollTrigger.refresh();
+  };
+  const ro = new ResizeObserver(() => requestAnimationFrame(fit));
+  ro.observe(foot); ro.observe(word);
+  document.fonts?.ready.then(fit);
+
+  if (prefersReduced()) return;
   const s = split(word, 'chars');
+  fit();
   gsap.from(s.chars, {
     yPercent: 110, duration: 1.2, ease: ease.settle, stagger: 0.035,
     scrollTrigger: { trigger: word, start: 'top 98%', toggleActions: 'play none none reverse' },
