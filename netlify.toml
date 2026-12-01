@@ -21,3 +21,8 @@
   for = "/hero/*"
   [headers.values]
     Cache-Control = "public, max-age=2592000"
+
+[[headers]]
+  for = "/materials/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, stale-while-revalidate=604800"

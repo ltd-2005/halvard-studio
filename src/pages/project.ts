@@ -116,7 +116,7 @@ function render(p: Project, i: number) {
   <section class="p-mat section wrap" aria-labelledby="mat-h">
     <div class="p-sub"><h2 class="display d-m" id="mat-h" data-reveal="lines">Materials</h2><p class="lede" data-fade>${p.materials.length} materials, chosen to age rather than wear out.</p></div>
     <div class="mats" data-fade-group>
-      ${p.materials.map((m, i) => { const info = matInfo(m.name); return `<div class="mat" tabindex="0" style="--t:${m.tone};background-image:url(/materials/${info.tex}.webp)"><div class="mat-txt"><span class="mono mat-i">${pad(i + 1)}</span><strong>${esc(m.name)}</strong><div class="mat-more"><div><span class="mono">${esc(m.supplier)}</span><p>${esc(info.note)}</p></div></div></div></div>`; }).join('')}
+      ${p.materials.map((m, i) => { const info = matInfo(m.name); return `<div class="mat" tabindex="0" style="--t:${m.tone};background-image:url(/materials/${info.tex}.webp);background-image:image-set(url(/materials/${info.tex}.avif) type('image/avif'), url(/materials/${info.tex}.webp) type('image/webp'))"><div class="mat-txt"><span class="mono mat-i">${pad(i + 1)}</span><strong>${esc(m.name)}</strong><div class="mat-more"><div><span class="mono">${esc(m.supplier)}</span><p>${esc(info.note)}</p></div></div></div></div>`; }).join('')}
     </div>
   </section>
 
