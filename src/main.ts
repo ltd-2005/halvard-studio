@@ -8,7 +8,7 @@ import './styles/pages.css';
 import { gsap, ease, ScrollTrigger } from './lib/motion';
 import { initScroll, scrollTop, stopScroll, startScroll } from './lib/scroll';
 import { prefersReduced } from './lib/env';
-import { $ } from './lib/dom';
+import { $, primePhotos } from './lib/dom';
 import type { Page } from './lib/types';
 import { setNavigator } from './lib/nav';
 import { headerHTML, initHeader, setCurrent } from './components/header';
@@ -74,6 +74,7 @@ function mount(page: Page, path: string) {
   scrollTop(true);
   ctx = gsap.context(() => { extraCleanup = page.mount?.(main); }, main);
   ScrollTrigger.refresh();
+  primePhotos(main);
   announcer.textContent = page.label;
 }
 

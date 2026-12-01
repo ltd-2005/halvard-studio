@@ -20,8 +20,10 @@ export function initCursor() {
   window.addEventListener('pointermove', (e) => { x = e.clientX; y = e.clientY; el.classList.add('is-on'); }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => el.classList.remove('is-on'));
   gsap.ticker.add(() => {
-    cx += (x - cx) * 0.32;
-    cy += (y - cy) * 0.32;
+    const dx = x - cx, dy = y - cy;
+    if (Math.abs(dx) < 0.1 && Math.abs(dy) < 0.1) return;
+    cx += dx * 0.32;
+    cy += dy * 0.32;
     el.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
   });
 

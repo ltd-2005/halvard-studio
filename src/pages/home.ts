@@ -226,8 +226,9 @@ function sunFollow(section: HTMLElement, skew: number) {
   const xTo = gsap.quickTo(patch, 'x', { duration: 1.6, ease: 'power3.out' });
   const yTo = gsap.quickTo(patch, 'y', { duration: 1.6, ease: 'power3.out' });
   const rTo = gsap.quickTo(patch, 'skewX', { duration: 1.6, ease: 'power3.out' });
+  let r = section.getBoundingClientRect();
+  section.addEventListener('pointerenter', () => { r = section.getBoundingClientRect(); });
   section.addEventListener('pointermove', (e) => {
-    const r = section.getBoundingClientRect();
     const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
     xTo(nx * -90); yTo(ny * -50); rTo(skew + nx * 8);
   });
@@ -296,17 +297,21 @@ function gallery(root: HTMLElement) {
     last = i;
     gsap.to(roll, { yPercent: (-100 / cards.length) * i, duration: 0.6, ease: ease.architect });
   };
-  const update = () => {
+  // Card centres are measured once per refresh; each frame only adds the track offset.
+  let centres: number[] = [];
+  const measure = () => { const t0 = track.getBoundingClientRect().left; centres = cards.map((c) => { const r = c.getBoundingClientRect(); return r.left - t0 + r.width / 2; }); };
+  const setters = cards.map((c) => ({ s: gsap.quickSetter(c, 'scale'), o: gsap.quickSetter(c, 'opacity'), x: gsap.quickSetter(c.querySelector('.ph-in'), 'xPercent') }));
+  const update = (left?: number) => {
     const mid = innerWidth / 2;
+    if (!centres.length) measure();
+    const base = left ?? track.getBoundingClientRect().left;
     let best = 0, bestD = Infinity;
-    cards.forEach((c, i) => {
-      const r = c.getBoundingClientRect();
-      const d = (r.left + r.width / 2 - mid) / innerWidth;
+    cards.forEach((_c, i) => {
+      const d = (base + centres[i] - mid) / innerWidth;
       if (Math.abs(d) < bestD) { bestD = Math.abs(d); best = i; }
       if (!prefersReduced()) {
-        const k = clamp(1 - Math.abs(d) * 1.6, 0, 1);
-        gsap.set(c, { scale: 0.9 + 0.1 * k, opacity: 0.6 + 0.4 * k });
-        gsap.set(c.querySelector('.ph-in'), { xPercent: clamp(d * -14, -10, 10) });
+        const k = clamp(1 - Math.abs(d) * 1.6, 0, 1), st = setters[i];
+        st.s(0.9 + 0.1 * k); st.o(0.6 + 0.4 * k); st.x(clamp(d * -14, -10, 10));
       }
     });
     setIndex(best);
@@ -320,11 +325,14 @@ function gallery(root: HTMLElement) {
   const mm = gsap.matchMedia();
   mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
     const distance = () => track.scrollWidth - innerWidth;
+    let trackLeft = 0;
+    ScrollTrigger.addEventListener('refreshInit', () => { centres = []; });
     gsap.to(track, {
       x: () => -distance(), ease: 'none',
       scrollTrigger: {
         trigger: sec, start: 'top top', end: () => `+=${distance()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1,
-        onUpdate: (st) => { gsap.set(bar, { scaleX: st.progress }); update(); },
+        onRefresh: () => { gsap.set(track, { x: 0 }); trackLeft = track.getBoundingClientRect().left; measure(); },
+        onUpdate: (st) => { gsap.set(bar, { scaleX: st.progress }); update(trackLeft + Number(gsap.getProperty(track, 'x'))); },
       },
     });
     update();
@@ -335,7 +343,7 @@ function gallery(root: HTMLElement) {
     onScroll();
     return () => track.removeEventListener('scroll', onScroll);
   });
-  if (!prefersReduced()) gsap.from(cards, { y: 80, opacity: 0, duration: 1.2, stagger: 0.12, ease: ease.settle, scrollTrigger: { trigger: sec, start: 'top 70%' } });
+  if (!prefersReduced()) gsap.from(cards, { y: 80, autoAlpha: 0, immediateRender: false, duration: 1.2, stagger: 0.12, ease: ease.settle, scrollTrigger: { trigger: sec, start: 'top 70%' } });
 }
 
 function stack(root: HTMLElement) {
@@ -348,7 +356,7 @@ function stack(root: HTMLElement) {
     gsap.from(card.querySelectorAll('.stack-text > *'), { y: 40, opacity: 0, stagger: 0.08, duration: 1, ease: ease.settle, scrollTrigger: { trigger: card, start: 'top 40%' } });
     const next = cards[i + 1];
     if (!next) return;
-    gsap.to(inner, { scale: 0.88, opacity: 0.35, filter: 'brightness(0.7)', ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } });
+    gsap.to(inner, { scale: 0.88, opacity: 0.35, '--dim': 0.3, ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top top', scrub: true } });
   });
 }
 
@@ -414,8 +422,10 @@ function photoWall(root: HTMLElement) {
     gsap.from(tiles, { scale: 0.7, opacity: 0, duration: 1.2, ease: ease.settle, stagger: { each: 0.05, from: 'center' }, scrollTrigger: { trigger: view, start: 'top 75%' } });
     if (finePointer.matches) {
       const movers = tiles.map((t) => ({ x: gsap.quickTo(t, 'x', { duration: 1.2, ease: 'power3.out' }), y: gsap.quickTo(t, 'y', { duration: 1.2, ease: 'power3.out' }), k: Number(t.dataset.depth) }));
+      let r = view.getBoundingClientRect();
+      view.addEventListener('pointerenter', () => { r = view.getBoundingClientRect(); });
       view.addEventListener('pointermove', (e) => {
-        const r = view.getBoundingClientRect();
+        if (d.isDragging || d.isThrowing) return;
         const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
         movers.forEach((m) => { m.x(nx * -40 * m.k); m.y(ny * -30 * m.k); });
       });
@@ -431,6 +441,7 @@ function journalFloat(root: HTMLElement) {
   let tx = 0, ty = 0, x = 0, y = 0, rot = 0, active = false;
   const tick = () => {
     const vx = tx - x;
+    if (!active && Math.abs(vx) < 0.2 && Math.abs(ty - y) < 0.2 && Math.abs(rot) < 0.01) return;
     x += vx * 0.12; y += (ty - y) * 0.12;
     rot += (clamp(vx * 0.15, -6, 6) - rot) * 0.15;
     float.style.transform = `translate3d(${x}px,${y}px,0) rotate(${rot}deg)`;

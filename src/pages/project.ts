@@ -8,6 +8,57 @@ import { cursorHold } from '../components/cursor';
 import { stopScroll, startScroll } from '../lib/scroll';
 import { projects, type Project } from '../data';
 
+const MATS: Record<string, { tex: string; note: string }> = {
+  'oak': { tex: 'oak', note: 'Oiled, never lacquered. It goes from pale to honey in about two summers.' },
+  'linen': { tex: 'linen', note: 'Undyed and washed twice before sewing, so it creases the right way.' },
+  'zinc': { tex: 'zinc', note: 'Left bare. It dulls from bright metal to a soft blue-grey within a year.' },
+  'lime plaster': { tex: 'lime', note: 'Three coats by hand. The wall can breathe, so damp dries out instead of blistering.' },
+  'board-marked concrete': { tex: 'concrete', note: 'Cast against rough spruce boards and left as it came out of the formwork.' },
+  'larch': { tex: 'larch', note: 'Untreated. It silvers on the weather side first and the rest follows.' },
+  'reclaimed brick': { tex: 'brick', note: 'Salvaged from the collapsed drying sheds and relaid in lime mortar.' },
+  'granite': { tex: 'granite', note: 'Split from the rock the house stands on, so the floor and the view match.' },
+  'bornholm granite': { tex: 'granite', note: 'Grey stone from Rønne, flamed for grip and laid in large uneven slabs.' },
+  'blackened steel': { tex: 'steel', note: 'Heat-blackened and waxed. Fingerprints fade into it within a day.' },
+  'ash': { tex: 'ash', note: 'Pale and hard. We use it for the joinery people touch every day.' },
+  'galvanised steel': { tex: 'zinc', note: 'Dipped once and left alone. Salt air only makes it duller.' },
+  'glass': { tex: 'glass', note: 'Low-iron, so the view stays the colour it is instead of turning green.' },
+  'lime render': { tex: 'lime', note: 'A coarse outer coat over the old brick. It lets the wall dry towards the street.' },
+  'linoleum': { tex: 'lino', note: 'Made from linseed oil and cork. It hardens with age and smells faintly of both.' },
+  'old brick': { tex: 'brick-old', note: 'The depot’s own yellow brick, cleaned by hand and left with its soot marks.' },
+  'painted steel': { tex: 'steel', note: 'The original trusses, sandblasted and painted the same dark grey they always were.' },
+  'polished concrete': { tex: 'concrete-polished', note: 'Ground in three passes and sealed. Sawdust sweeps straight off it.' },
+  'reclaimed pine': { tex: 'pine', note: 'Floorboards lifted from the top floor, planed and laid again downstairs.' },
+  'wool felt': { tex: 'felt', note: 'Thick undyed felt on the walls. It takes the edge off every voice in the room.' },
+};
+const matInfo = (name: string) => MATS[name.toLowerCase()] ?? { tex: 'lime', note: '' };
+
+/** Ground-floor plan drawn as an architect would: solid outer walls, windows, the entrance, numbered rooms and a scale bar. */
+function planSVG(p: Project) {
+  const win = (x: number, y: number, w: number, h: number) => `<g class="plan-win"><rect x="${x}" y="${y}" width="${w}" height="${h}"/><line x1="${w > h ? x : x + w / 2}" y1="${w > h ? y + h / 2 : y}" x2="${w > h ? x + w : x + w / 2}" y2="${w > h ? y + h / 2 : y + h}"/></g>`;
+  const rooms = p.rooms.map((r, i) => {
+    const small = r.w < 120 || r.h < 90;
+    const cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    return `<g class="room" data-i="${i}" tabindex="-1">
+      <rect class="room-fill" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>
+      <rect class="room-line" pathLength="1" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>
+      <text class="rl" x="${cx}" y="${cy - (small ? 4 : 6)}" text-anchor="middle"><tspan class="rl-i">${pad(i + 1)}</tspan></text>
+      <text class="rl rl-n${small ? ' is-s' : ''}" x="${cx}" y="${cy + (small ? 8 : 10)}" text-anchor="middle">${esc(r.name)}</text>
+      <text class="rl rl-a" x="${cx}" y="${cy + (small ? 19 : 24)}" text-anchor="middle">${r.area} m²</text>
+    </g>`;
+  }).join('');
+  return `<svg viewBox="0 0 600 412" class="plan-svg" role="img" aria-label="Ground floor plan of ${esc(p.title)}">
+    ${rooms}
+    <path class="plan-wall" fill-rule="evenodd" d="M12 12H588V368H12Z M20 20H580V360H20Z"/>
+    ${win(70, 12, 90, 8)}${win(220, 12, 70, 8)}${win(400, 12, 110, 8)}${win(40, 360, 80, 8)}${win(240, 360, 60, 8)}${win(12, 90, 8, 80)}${win(580, 60, 8, 90)}${win(580, 250, 8, 60)}
+    <rect class="plan-gap" x="520" y="359" width="44" height="10"/>
+    <path class="plan-door" pathLength="1" d="M520 360 V318 A42 42 0 0 1 562 360"/>
+    <g class="plan-meta">
+      <g transform="translate(12 392)"><rect x="0" y="0" width="20" height="5" class="sb-k"/><rect x="20" y="0" width="20" height="5"/><rect x="40" y="0" width="40" height="5" class="sb-k"/><text x="0" y="16">0</text><text x="20" y="16">1</text><text x="40" y="16">2</text><text x="80" y="16">4 m</text></g>
+      <g transform="translate(574 398)"><circle r="10"/><path d="M0 -7 L4 5 L0 2 L-4 5Z"/><text x="0" y="-13" text-anchor="middle">N</text></g>
+    </g>
+  </svg>`;
+}
+
 function render(p: Project, i: number) {
   const next = projects[(i + 1) % projects.length];
   const t = p.tones;
@@ -52,22 +103,20 @@ function render(p: Project, i: number) {
   </section>` : ''}
 
   <section class="p-plan section wrap" aria-labelledby="plan-h">
-    <div class="p-sub"><h2 class="display d-m" id="plan-h" data-reveal="lines">Plan</h2><p class="lede" data-fade>Ground floor. Hover or tab through the rooms for names and areas.</p></div>
-    <div class="plan-box" id="plan-box">
-      <svg viewBox="0 0 600 380" class="plan-svg" role="group" aria-label="Ground floor plan">
-        <rect class="plan-outline" x="12" y="12" width="576" height="356"/>
-        ${p.rooms.map((r) => `<rect class="room" tabindex="0" role="img" aria-label="${esc(r.name)}, ${r.area} square metres" data-n="${esc(r.name)}" data-a="${r.area}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}"/>`).join('')}
-        <path class="plan-door" d="M380 360 a40 40 0 0 1 40 -40"/>
-        <path class="plan-door" d="M120 210 a30 30 0 0 0 30 30"/>
-      </svg>
-      <div class="plan-label" id="plan-label" hidden><strong></strong><span class="mono"></span></div>
+    <div class="p-sub"><h2 class="display d-m" id="plan-h" data-reveal="lines">Plan</h2><p class="lede" data-fade>Ground floor, ${p.rooms.reduce((n, r) => n + r.area, 0)} m². Point at a room, or at a line in the list, to find it on the drawing.</p></div>
+    <div class="plan-wrap" id="plan-box">
+      ${planSVG(p)}
+      <ol class="plan-legend" aria-label="Rooms">
+        ${p.rooms.map((r, i) => `<li tabindex="0" data-i="${i}"><span class="mono">${pad(i + 1)}</span><span class="pl-n">${esc(r.name)}</span><span class="mono pl-a">${r.area} m²</span></li>`).join('')}
+        <li class="pl-total" aria-hidden="true"><span class="mono"></span><span class="pl-n">Total</span><span class="mono pl-a">${p.rooms.reduce((n, r) => n + r.area, 0)} m²</span></li>
+      </ol>
     </div>
   </section>
 
   <section class="p-mat section wrap" aria-labelledby="mat-h">
-    <div class="p-sub"><h2 class="display d-m" id="mat-h" data-reveal="lines">Materials</h2></div>
+    <div class="p-sub"><h2 class="display d-m" id="mat-h" data-reveal="lines">Materials</h2><p class="lede" data-fade>${p.materials.length} materials, chosen to age rather than wear out.</p></div>
     <div class="mats" data-fade-group>
-      ${p.materials.map((m) => `<div class="mat" tabindex="0" style="--t:${m.tone}"><div class="mat-txt"><strong>${esc(m.name)}</strong><span>${esc(m.supplier)}</span></div></div>`).join('')}
+      ${p.materials.map((m, i) => { const info = matInfo(m.name); return `<div class="mat" tabindex="0" style="--t:${m.tone};background-image:url(/materials/${info.tex}.webp)"><div class="mat-txt"><span class="mono mat-i">${pad(i + 1)}</span><strong>${esc(m.name)}</strong><div class="mat-more"><div><span class="mono">${esc(m.supplier)}</span><p>${esc(info.note)}</p></div></div></div></div>`; }).join('')}
     </div>
   </section>
 
@@ -118,25 +167,30 @@ function beforeAfter(root: HTMLElement) {
 }
 
 function plan(root: HTMLElement) {
-  const box = $('#plan-box', root)!, label = $('#plan-label', root)!;
-  const rooms = $$<SVGRectElement>('.room', box);
-  const show = (r: SVGRectElement, x?: number, y?: number) => {
-    const b = box.getBoundingClientRect(), rr = r.getBoundingClientRect();
-    label.hidden = false;
-    label.querySelector('strong')!.textContent = r.dataset.n!;
-    label.querySelector('span')!.textContent = `${r.dataset.a} m²`;
-    gsap.to(label, { x: (x ?? rr.left + rr.width / 2) - b.left + 14, y: (y ?? rr.top + rr.height / 2) - b.top + 14, duration: x === undefined ? 0 : 0.4, ease: ease.settle });
+  const box = $('#plan-box', root)!;
+  const rooms = $$('.room', box), items = $$('.plan-legend li[data-i]', box);
+  const set = (i: number | null) => {
+    rooms.forEach((r, k) => r.classList.toggle('is-on', k === i));
+    items.forEach((li, k) => li.classList.toggle('is-on', k === i));
+    box.classList.toggle('has-on', i !== null);
   };
-  rooms.forEach((r) => {
-    r.addEventListener('pointermove', (e) => show(r, e.clientX, e.clientY));
-    r.addEventListener('focus', () => show(r));
-    r.addEventListener('pointerleave', () => { label.hidden = true; });
-    r.addEventListener('blur', () => { label.hidden = true; });
-  });
+  const bind = (el: Element) => {
+    const i = Number((el as HTMLElement).dataset.i);
+    el.addEventListener('pointerenter', () => set(i));
+    el.addEventListener('pointerleave', () => set(null));
+    el.addEventListener('focus', () => set(i));
+    el.addEventListener('blur', () => set(null));
+    el.addEventListener('click', () => set(i));
+  };
+  rooms.forEach(bind); items.forEach(bind);
   if (prefersReduced()) return;
-  const lines = $$<SVGGeometryElement>('.plan-outline, .room, .plan-door', box);
-  lines.forEach((l) => { const len = l.getTotalLength(); gsap.set(l, { strokeDasharray: len, strokeDashoffset: len }); });
-  gsap.to(lines, { strokeDashoffset: 0, duration: 1.2, stagger: 3 / lines.length / 1.6, ease: ease.quiet, scrollTrigger: { trigger: box, start: 'top 75%' } });
+  const lines = $$('.room-line, .plan-door', box);
+  gsap.timeline({ scrollTrigger: { trigger: box, start: 'top 75%' } })
+    .from('.plan-wall', { opacity: 0, duration: 0.8, ease: ease.quiet }, 0)
+    .fromTo(lines, { strokeDasharray: 1, strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.1, stagger: 0.12, ease: ease.quiet, clearProps: 'strokeDasharray,strokeDashoffset' }, 0.2)
+    .from($$('.plan-win, .plan-meta', box), { opacity: 0, duration: 0.6, stagger: 0.04 }, 0.6)
+    .from($$('.room .rl', box), { opacity: 0, y: 6, duration: 0.6, stagger: 0.03, ease: ease.settle }, 0.9)
+    .from(items, { opacity: 0, x: 16, duration: 0.7, stagger: 0.06, ease: ease.settle }, 0.5);
 }
 
 function lightbox(root: HTMLElement, p: Project) {
@@ -226,7 +280,6 @@ export function projectPage(slug: string): Page | null {
       standardReveals(root);
       if (!prefersReduced()) {
         gsap.to('.p-hero-img .ph-in', { yPercent: 12, ease: 'none', scrollTrigger: { trigger: '.p-hero', start: 'top top', end: 'bottom top', scrub: true } });
-        gsap.to('.mat', { '--o': 1, stagger: 0.1, duration: 0.01 });
       }
       plan(root);
       const c = [beforeAfter(root), lightbox(root, p), nextBlock(root, next)];

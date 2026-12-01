@@ -1,5 +1,5 @@
 import { gsap } from '../lib/motion';
-import { prefersReduced } from '../lib/env';
+import { prefersReduced, lowPower } from '../lib/env';
 
 /*
   Hero: the finished villa sits on top of its chalk drawing. A wet blot follows the pointer and
@@ -180,10 +180,10 @@ export function blueprint(stage: HTMLElement): Blueprint {
 
   const resize = () => {
     const r = stage.getBoundingClientRect();
-    const dpr = Math.min(devicePixelRatio || 1, 1.75);
+    const dpr = Math.min(devicePixelRatio || 1, lowPower ? 1.25 : 1.75);
     W = Math.max(2, Math.round(r.width * dpr)); H = Math.max(2, Math.round(r.height * dpr));
     canvas.width = W; canvas.height = H;
-    const sw = Math.max(64, Math.round(r.width / 3)), sh = Math.max(64, Math.round(r.height / 3));
+    const q = lowPower ? 4 : 3, sw = Math.max(64, Math.round(r.width / q)), sh = Math.max(64, Math.round(r.height / q));
     if (sw !== SW || sh !== SH) {
       SW = sw; SH = sh;
       if (ping) { gl.deleteTexture(ping.t); gl.deleteFramebuffer(ping.fb); gl.deleteTexture(pong.t); gl.deleteFramebuffer(pong.fb); }
