@@ -23,9 +23,9 @@ The enquiry form on `/contact` posts to Netlify Forms under the name `enquiry`. 
 
 - `docs/image-prompts.md` has an image-generator prompt for each of the 34 photographs the site uses (the hero is separate).
 - `src/data.ts` holds every project, article, team member, award and the studio's contact details. Edit copy here.
-- `src/styles/base.css` has the colour tokens, type scale and the placeholder image style.
+- `src/styles/base.css` has the colour tokens, type scale and the photo frame style.
 - `src/lib/motion.ts` has the motion tokens and the shared scroll reveals.
-- Images are tinted placeholder blocks made by `ph()` in `src/lib/dom.ts`. To use real photographs, swap that function's inner `div` for an `img` and keep the wrapper, since the reveals and hover effects target the wrapper and `.ph-in`.
+- Photographs live in `public/photos/` as WebP at four widths each. `src/lib/photos.ts` maps each photo's caption to its file, and `ph()` in `src/lib/dom.ts` renders a responsive `img` inside the tinted frame. A caption with no entry falls back to the tinted block, so a new photo needs its files plus one line in `photos.ts`.
 
 ## Accessibility
 

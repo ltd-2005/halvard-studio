@@ -8,9 +8,10 @@
   height: 92%;
   transform: skewX(-14deg);
   transform-origin: 50% 0;
+  will-change: transform;
 }
 .sun-glow, .sun-pane { position: absolute; inset: 0; }
-.sun-glow { background: radial-gradient(60% 55% at 50% 45%, color-mix(in srgb, var(--sun) 70%, transparent), transparent 75%); filter: blur(40px); opacity: 0.9; }
+.sun-glow { background: radial-gradient(60% 55% at 50% 45%, color-mix(in srgb, var(--sun) 70%, transparent), transparent 75%); opacity: 0.9; }
 .sun-pane {
   background: var(--sun);
   filter: blur(5px);
@@ -126,7 +127,8 @@
 .stack { position: relative; padding-top: clamp(96px, 10vw, 160px); }
 .stack-h { margin-bottom: 48px; }
 .stack-card { position: sticky; top: 0; height: 100dvh; overflow: hidden; }
-.stack-inner { position: relative; height: 100%; transform-origin: 50% 0%; background: var(--bg); }
+.stack-inner { position: relative; height: 100%; transform-origin: 50% 0%; background: var(--bg); --dim: 0; }
+.stack-inner::after { content: ''; position: absolute; inset: 0; background: #000; opacity: var(--dim); pointer-events: none; }
 .stack-media { position: absolute; inset: 0; display: block; }
 .stack-media .ph { position: absolute; inset: 0; aspect-ratio: auto; }
 .stack-text {
@@ -193,8 +195,8 @@
 .wall-view { position: relative; height: min(88vh, 880px); overflow: hidden; touch-action: none; border-block: 1px solid var(--line); }
 .wall-board { position: absolute; left: 0; top: 0; width: 2600px; height: 1500px; }
 .wall-tile { position: absolute; }
-.wall-tile .ph { transition: filter 0.6s; }
-.wall-view:active .wall-tile .ph { filter: brightness(0.92); }
+.wall-tile .ph { transition: opacity 0.6s; }
+.wall-view:active .wall-tile .ph { opacity: 0.9; }
 
 /* Home: split-word transition. A picture between two words grows until it fills the screen. */
 .split { position: relative; }
@@ -545,7 +547,7 @@ figcaption { margin-top: 12px; color: var(--fg-3); font-size: 14px; }
 .thanks-check path { stroke-dasharray: 40; }
 .ct-map { padding-bottom: clamp(96px, 12vw, 160px); }
 .map { position: relative; }
-.map .ph { filter: grayscale(1); }
+.map .ph:not(.has-photo) { filter: grayscale(1); }
 .map-pin { position: absolute; left: 58%; top: 46%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--patina); box-shadow: 0 0 0 4px color-mix(in srgb, var(--patina) 30%, transparent); }
 .map-pin i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--patina); }
 .map-cap { position: absolute; left: 16px; top: 16px; color: #151716; background: rgb(236 236 232 / 0.85); padding: 6px 10px; }

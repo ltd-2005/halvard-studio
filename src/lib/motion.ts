@@ -6,9 +6,11 @@ import { CustomEase } from 'gsap/CustomEase';
 import { Draggable } from 'gsap/Draggable';
 import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { $$, clamp } from './dom';
-import { prefersReduced, finePointer } from './env';
+import { prefersReduced, finePointer, lowPower } from './env';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Flip, CustomEase, Draggable, InertiaPlugin);
+ScrollTrigger.config({ ignoreMobileResize: true });
+gsap.config({ force3D: true });
 
 /* Motion tokens. Every animation on the site draws from these. */
 export const ease = {
@@ -159,8 +161,10 @@ export function slideWords(root: ParentNode) {
       onEnter: () => {
         gsap.set(words, { x: 0 });
         xs = offsets();
-        gsap.fromTo(words, { x: (i: number) => xs[i], opacity: 0, filter: 'blur(8px)' }, {
-          x: 0, opacity: 1, filter: 'blur(0px)', duration: 1.1, ease: ease.settle, stagger: 0.045, clearProps: 'filter,transform',
+        const blur = !lowPower && words.length < 40;
+        gsap.fromTo(words, { x: (i: number) => xs[i], opacity: 0, filter: blur ? 'blur(6px)' : 'none' }, {
+          x: 0, opacity: 1, filter: blur ? 'blur(0px)' : 'none', duration: 1.1, ease: ease.settle, stagger: 0.045, clearProps: 'filter,transform,willChange',
+          onStart: () => gsap.set(words, { willChange: 'transform, opacity' }),
         });
       },
     });
