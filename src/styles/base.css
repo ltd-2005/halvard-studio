@@ -130,13 +130,15 @@ main:focus { outline: none; }
     linear-gradient(180deg, var(--a) 0%, color-mix(in srgb, var(--a) 55%, var(--b)) 62%, var(--b) 100%);
   transform-origin: 50% 50%;
 }
-.ph-in > img {
+.ph-in.ph-in { background-size: cover; background-position: center; }
+.ph-in picture { display: contents; }
+.ph-in img {
   position: absolute; inset: 0; width: 100%; height: 100%;
   object-fit: cover; display: block;
-  opacity: 0; transition: opacity 0.7s var(--e-quiet);
+  opacity: 0; transition: opacity 0.45s var(--e-quiet);
   user-select: none; -webkit-user-drag: none;
 }
-.ph-in > img.is-in { opacity: 1; }
+.ph-in img.is-in { opacity: 1; }
 .has-photo .ph-in::after { content: none; }
 .ph-in::after {
   content: '';

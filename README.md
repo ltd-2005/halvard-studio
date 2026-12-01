@@ -25,7 +25,7 @@ The enquiry form on `/contact` posts to Netlify Forms under the name `enquiry`. 
 - `src/data.ts` holds every project, article, team member, award and the studio's contact details. Edit copy here.
 - `src/styles/base.css` has the colour tokens, type scale and the photo frame style.
 - `src/lib/motion.ts` has the motion tokens and the shared scroll reveals.
-- Photographs live in `public/photos/` as WebP at four widths each. `src/lib/photos.ts` maps each photo's caption to its file, and `ph()` in `src/lib/dom.ts` renders a responsive `img` inside the tinted frame. A caption with no entry falls back to the tinted block, so a new photo needs its files plus one line in `photos.ts`.
+- Photographs live in `public/photos/` as AVIF (with WebP fallback) at four widths each, plus a tiny blurred preview inlined in `photos.ts`. `primePhotos()` starts each photo about two screens before it comes into view and loads the rest in the background once the page settles. `src/lib/photos.ts` maps each photo's caption to its file, and `ph()` in `src/lib/dom.ts` renders a responsive `img` inside the tinted frame. A caption with no entry falls back to the tinted block, so a new photo needs its files plus one line in `photos.ts`.
 
 ## Accessibility
 
