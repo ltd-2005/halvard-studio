@@ -2,7 +2,7 @@ import type { Page } from '../lib/types';
 import { gsap, ScrollTrigger, Draggable, ease, dur, standardReveals, magnetic } from '../lib/motion';
 import { $, $$, esc, pad, ph, clamp } from '../lib/dom';
 import { icon } from '../lib/icons';
-import { prefersReduced, finePointer } from '../lib/env';
+import { prefersReduced, finePointer, isMobile } from '../lib/env';
 import { lenis } from '../lib/scroll';
 import { blueprint, type Blueprint } from '../components/blueprint';
 import { projects, categories, articles, quote } from '../data';
@@ -282,7 +282,7 @@ function splitScene(root: HTMLElement) {
     render(0);
     gsap.to(st, {
       p: 1, ease: 'none', onUpdate: () => render(st.p),
-      scrollTrigger: { trigger: sec, start: 'top top', end: () => `+=${innerHeight * 2.6}`, pin: pin, scrub: 0.8, invalidateOnRefresh: true, onRefresh: () => render(st.p) },
+      scrollTrigger: { trigger: sec, start: 'top top', end: () => `+=${innerHeight * (isMobile.matches ? 1.5 : 2.6)}`, pin: pin, scrub: 0.8, invalidateOnRefresh: true, onRefresh: () => render(st.p) },
     });
   });
   mm.add('(prefers-reduced-motion: reduce)', () => { render(1); });
@@ -347,7 +347,7 @@ function gallery(root: HTMLElement) {
 }
 
 function stack(root: HTMLElement) {
-  if (prefersReduced()) return;
+  if (prefersReduced() || isMobile.matches) return;   // phones get a plain list of cards, no pinned stack
   const cards = $$('.stack-card', root);
   cards.forEach((card, i) => {
     const inner = card.querySelector('.stack-inner')!;
@@ -415,8 +415,13 @@ function marquee(root: HTMLElement) {
 function photoWall(root: HTMLElement) {
   const view = $('#wall-view', root)!, board = $('#wall-board', root)!;
   const tiles = $$('.wall-tile', board);
-  const center = () => gsap.set(board, { x: -(board.offsetWidth - view.offsetWidth) / 2, y: -(board.offsetHeight - view.offsetHeight) / 2 });
+  const center = () => isMobile.matches ? undefined : gsap.set(board, { x: -(board.offsetWidth - view.offsetWidth) / 2, y: -(board.offsetHeight - view.offsetHeight) / 2 });
   center();
+  if (isMobile.matches) {
+    // Phones: the wall becomes a swipe strip (native scrolling, snap), no drag physics.
+    if (!prefersReduced()) gsap.from(tiles, { opacity: 0, y: 24, duration: 0.9, ease: ease.settle, stagger: 0.06, scrollTrigger: { trigger: view, start: 'top 85%' } });
+    return;
+  }
   const d = Draggable.create(board, { type: 'x,y', bounds: view, inertia: true, edgeResistance: 0.85, dragResistance: 0.05, zIndexBoost: false, cursor: 'grab', activeCursor: 'grabbing' })[0];
   if (!prefersReduced()) {
     gsap.from(tiles, { scale: 0.7, opacity: 0, duration: 1.2, ease: ease.settle, stagger: { each: 0.05, from: 'center' }, scrollTrigger: { trigger: view, start: 'top 75%' } });
