@@ -11,6 +11,7 @@ import { prefersReduced } from './lib/env';
 import { $, primePhotos } from './lib/dom';
 import type { Page } from './lib/types';
 import { setNavigator } from './lib/nav';
+import { BASE, appPath, publicPath } from './lib/base';
 import { headerHTML, initHeader, setCurrent } from './components/header';
 import { footerHTML, initFooter } from './components/footer';
 import { initCursor } from './components/cursor';
@@ -142,14 +143,14 @@ async function sharedTransition(page: Page, path: string, source: HTMLElement) {
 async function navigate(path: string, opts: { push?: boolean; shared?: HTMLElement | null } = {}) {
   if (busy) return;
   const url = new URL(path, location.origin);
-  if (url.pathname === location.pathname && opts.push !== false && url.search === location.search) {
+  if (url.pathname === appPath(location.pathname) && opts.push !== false && url.search === location.search) {
     if (url.hash) document.querySelector(url.hash)?.scrollIntoView();
     return;
   }
   busy = true;
   menuApi.close();
   const page = resolve(url.pathname);
-  if (opts.push !== false) history.pushState({}, '', url.pathname + url.search + url.hash);
+  if (opts.push !== false) history.pushState({}, '', publicPath(url.pathname) + url.search + url.hash);
   try {
     if (opts.shared && !prefersReduced()) await sharedTransition(page, url.pathname, opts.shared);
     else await panelTransition(page, url.pathname);
@@ -167,10 +168,22 @@ document.addEventListener('click', (e) => {
   if (!href || !href.startsWith('/') || href.startsWith('//')) return;
   e.preventDefault();
   const shared = a.dataset.shared !== undefined ? (a.querySelector('.ph') as HTMLElement | null) : null;
-  navigate(href, { shared });
+  navigate(appPath(href), { shared });
 });
-window.addEventListener('popstate', () => navigate(location.pathname + location.search, { push: false }));
+window.addEventListener('popstate', () => navigate(appPath(location.pathname) + location.search, { push: false }));
 setNavigator((p) => navigate(p));
+
+/* Under a sub-folder (GitHub Pages) every internal link needs the folder in front so it also works in a new tab. */
+if (BASE !== '/') {
+  const fixLinks = (root: ParentNode) => root.querySelectorAll<HTMLAnchorElement>('a[href^="/"]').forEach((a) => {
+    const h = a.getAttribute('href')!;
+    if (!h.startsWith('//') && !h.startsWith(BASE)) a.setAttribute('href', BASE + h.slice(1));
+  });
+  fixLinks(document);
+  new MutationObserver((list) => list.forEach((m) => m.addedNodes.forEach((n) => {
+    if (n instanceof HTMLElement) { if (n.matches('a[href^="/"]')) fixLinks(n.parentElement!); else fixLinks(n); }
+  }))).observe(document.body, { childList: true, subtree: true });
+}
 
 /* Boot */
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -181,7 +194,7 @@ initFooter();
 const preloading = runPreloader();
 const fontsIn = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
 fontsIn.then(() => {
-  mount(resolve(location.pathname), location.pathname);
+  mount(resolve(appPath(location.pathname)), appPath(location.pathname));
   preloading.then(playIntro);
 });
 window.addEventListener('load', () => ScrollTrigger.refresh());

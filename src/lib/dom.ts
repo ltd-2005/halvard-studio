@@ -1,4 +1,5 @@
 import { photos } from './photos';
+import { asset } from './base';
 export const $ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => root.querySelector(s) as T | null;
 export const $$ = <T extends Element = HTMLElement>(s: string, root: ParentNode = document) => Array.from(root.querySelectorAll(s)) as T[];
 
@@ -17,13 +18,13 @@ export function ph(label: string, tones: [string, string], ratio = '3/2', cls = 
   if (!p) return `${open}<div class="ph-in"></div><span class="ph-label">${esc(label)}</span></div>`;
   const [id, w, h, widths, preview] = p;
   const eager = /p-hero-img|lb-img/.test(cls) || /data-now/.test(attrs);
-  const set = (ext: string) => widths.map((x) => `/photos/${id}-${x}.${ext} ${x}w`).join(', ');
+  const set = (ext: string) => widths.map((x) => `${asset('/photos/')}${id}-${x}.${ext} ${x}w`).join(', ');
   const k = eager ? '' : 'data-';
   const sizes = eager ? 'sizes="100vw"' : '';
   const mid = widths[Math.min(1, widths.length - 1)];
   return `${open}<div class="ph-in" style="background-image:url(${preview})"><picture>`
     + `<source type="image/avif" ${k}srcset="${set('avif')}" ${sizes}>`
-    + `<img ${k}src="/photos/${id}-${mid}.webp" ${k}srcset="${set('webp')}" ${sizes} width="${w}" height="${h}" alt="" decoding="async"${eager && cls.includes('p-hero-img') ? ' fetchpriority="high"' : ''} draggable="false" onload="this.classList.add('is-in')">`
+    + `<img ${k}src="${asset('/photos/')}${id}-${mid}.webp" ${k}srcset="${set('webp')}" ${sizes} width="${w}" height="${h}" alt="" decoding="async"${eager && cls.includes('p-hero-img') ? ' fetchpriority="high"' : ''} draggable="false" onload="this.classList.add('is-in')">`
     + `</picture></div></div>`;
 }
 
