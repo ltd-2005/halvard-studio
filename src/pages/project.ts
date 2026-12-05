@@ -2,6 +2,7 @@ import type { Page } from '../lib/types';
 import { gsap, ScrollTrigger, Draggable, ease, split, standardReveals } from '../lib/motion';
 import { $, $$, esc, pad, ph, clamp } from '../lib/dom';
 import { icon } from '../lib/icons';
+import { asset } from '../lib/base';
 import { prefersReduced } from '../lib/env';
 import { go } from '../lib/nav';
 import { cursorHold } from '../components/cursor';
@@ -116,7 +117,7 @@ function render(p: Project, i: number) {
   <section class="p-mat section wrap" aria-labelledby="mat-h">
     <div class="p-sub"><h2 class="display d-m" id="mat-h" data-reveal="lines">Materials</h2><p class="lede" data-fade>${p.materials.length} materials, chosen to age rather than wear out.</p></div>
     <div class="mats" data-fade-group>
-      ${p.materials.map((m, i) => { const info = matInfo(m.name); return `<div class="mat" tabindex="0" style="--t:${m.tone};background-image:url(/materials/${info.tex}.webp);background-image:image-set(url(/materials/${info.tex}.avif) type('image/avif'), url(/materials/${info.tex}.webp) type('image/webp'))"><div class="mat-txt"><span class="mono mat-i">${pad(i + 1)}</span><strong>${esc(m.name)}</strong><div class="mat-more"><div><span class="mono">${esc(m.supplier)}</span><p>${esc(info.note)}</p></div></div></div></div>`; }).join('')}
+      ${p.materials.map((m, i) => { const info = matInfo(m.name); return `<div class="mat" tabindex="0" style="--t:${m.tone};background-image:url(${asset('/materials/')}${info.tex}.webp);background-image:image-set(url(${asset('/materials/')}${info.tex}.avif) type('image/avif'), url(${asset('/materials/')}${info.tex}.webp) type('image/webp'))"><div class="mat-txt"><span class="mono mat-i">${pad(i + 1)}</span><strong>${esc(m.name)}</strong><div class="mat-more"><div><span class="mono">${esc(m.supplier)}</span><p>${esc(info.note)}</p></div></div></div></div>`; }).join('')}
     </div>
   </section>
 
