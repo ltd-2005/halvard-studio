@@ -5,6 +5,9 @@ import { icon } from '../lib/icons';
 import { prefersReduced } from '../lib/env';
 import { studio } from '../data';
 
+/** Optional Formspree-style endpoint, set at build time. Without it the form opens the visitor's email app. */
+const FORM_ENDPOINT = (import.meta.env.VITE_FORM_ENDPOINT as string | undefined)?.trim();
+
 const budgets = ['Under 2M €', '2-4M €', '4-8M €', 'Over 8M €'];
 const steps = ['About you', 'The project', 'Your message'];
 
@@ -25,8 +28,7 @@ function render() {
       </dl>
     </div>
     <div class="ct-right" data-fade data-now data-delay="0.3">
-      <form class="form" id="form" name="enquiry" method="POST" data-netlify="true" netlify-honeypot="company-url" novalidate>
-        <input type="hidden" name="form-name" value="enquiry">
+      <form class="form" id="form" name="enquiry" method="POST" novalidate>
         <p class="hp" aria-hidden="true"><label>Leave this empty <input name="company-url" tabindex="-1" autocomplete="off"></label></p>
         <div class="f-steps" aria-hidden="true">${steps.map((s, i) => `<span class="${i === 0 ? 'on' : ''}">${i + 1}. ${s}</span>`).join('')}</div>
         <div class="f-progress" aria-hidden="true"><i id="f-progress"></i></div>
@@ -65,7 +67,7 @@ function render() {
       <div class="thanks" id="thanks" hidden tabindex="-1">
         <svg viewBox="0 0 64 64" class="thanks-check" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M19 33l9 9 17-19"/></svg>
         <h2 class="display d-m">Thank you.</h2>
-        <p class="lede">Your enquiry has reached the studio. We will reply to <strong id="thanks-email"></strong> within a week.</p>
+        <p class="lede" id="thanks-lede">Your enquiry has reached the studio. We will reply to <strong id="thanks-email"></strong> within a week.</p>
       </div>
     </div>
   </section>
@@ -152,10 +154,20 @@ function mount(root: HTMLElement) {
     nextLabel.innerHTML = '<span class="dots"><i></i><i></i><i></i></span><span class="sr">Sending</span>';
     const data = new FormData(form);
     try {
-      const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(data as unknown as Record<string, string>).toString() });
-      if (!res.ok) throw new Error(String(res.status));
-      await new Promise((r) => setTimeout(r, 600));
-      done(String(data.get('email')));
+      if (data.get('company-url')) return done(String(data.get('email')), true);
+      if (FORM_ENDPOINT) {
+        const res = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(data)) });
+        if (!res.ok) throw new Error(String(res.status));
+        await new Promise((r) => setTimeout(r, 600));
+        done(String(data.get('email')), true);
+      } else {
+        // Static hosting has no server to post to, so hand the enquiry to the visitor's email app.
+        const lines = ['name', 'email', 'phone', 'type', 'location', 'budget', 'timeline'].map((k) => `${k[0].toUpperCase() + k.slice(1)}: ${data.get(k) ?? ''}`);
+        const body = `${lines.join('\n')}\n\n${data.get('message') ?? ''}`;
+        window.location.href = `mailto:${studio.email}?subject=${encodeURIComponent('Enquiry from ' + data.get('name'))}&body=${encodeURIComponent(body)}`;
+        await new Promise((r) => setTimeout(r, 600));
+        done(String(data.get('email')), false);
+      }
     } catch {
       next.disabled = false;
       next.classList.remove('is-loading');
@@ -166,9 +178,10 @@ function mount(root: HTMLElement) {
     }
   });
 
-  const done = (email: string) => {
+  const done = (email: string, sent: boolean) => {
     const thanks = $('#thanks', root)!;
     $('#thanks-email', root)!.textContent = email;
+    if (!sent) $('#thanks-lede', root)!.innerHTML = `Your email app should have opened with the enquiry written out. Press send there and it reaches the studio. If nothing opened, write to <a href="mailto:${studio.email}">${studio.email}</a>. We will reply to <strong>${esc(email)}</strong> within a week.`;
     const show = () => { form.hidden = true; thanks.hidden = false; thanks.focus(); };
     if (reduce) return show();
     gsap.timeline()

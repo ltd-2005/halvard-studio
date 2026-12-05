@@ -2,6 +2,7 @@ import type { Page } from '../lib/types';
 import { gsap, ScrollTrigger, Draggable, ease, dur, standardReveals, magnetic } from '../lib/motion';
 import { $, $$, esc, pad, ph, clamp } from '../lib/dom';
 import { icon } from '../lib/icons';
+import { asset } from '../lib/base';
 import { prefersReduced, finePointer, isMobile } from '../lib/env';
 import { lenis } from '../lib/scroll';
 import { blueprint, type Blueprint } from '../components/blueprint';
@@ -59,13 +60,13 @@ const wallLayout: [number, number, number, string][] = [
 const sun = (cls = '') => `<div class="sun ${cls}" aria-hidden="true"><div class="sun-patch"><div class="sun-glow"></div><div class="sun-pane"></div></div></div>`;
 
 function render() {
-  const src = (n: string) => `/hero/villa-${n}-1600.webp 1600w, /hero/villa-${n}-2752.webp 2752w`;
+  const src = (n: string) => `${asset('/hero/')}villa-${n}-1600.webp 1600w, ${asset('/hero/')}villa-${n}-2752.webp 2752w`;
   return `
   <section class="hero" id="hero">
     <div class="hero-stage" id="hero-stage" data-cursor="drag" data-cursor-label="Look">
-      <img class="hero-photo" src="/hero/villa-full-1600.webp" srcset="${src('full')}" sizes="100vw" width="2752" height="1536" fetchpriority="high" decoding="async"
+      <img class="hero-photo" src="${asset('/hero/')}villa-full-1600.webp" srcset="${src('full')}" sizes="100vw" width="2752" height="1536" fetchpriority="high" decoding="async"
         alt="A three-storey villa in pale plaster with arched windows, terracotta roofs, planted terraces and palms, at golden hour">
-      <img class="hero-chalk" src="/hero/villa-chalk-1600.webp" srcset="${src('chalk')}" sizes="100vw" width="2752" height="1536" decoding="async" alt="" aria-hidden="true">
+      <img class="hero-chalk" src="${asset('/hero/')}villa-chalk-1600.webp" srcset="${src('chalk')}" sizes="100vw" width="2752" height="1536" decoding="async" alt="" aria-hidden="true">
       <canvas class="hero-gl" aria-hidden="true"></canvas>
     </div>
     <div class="hero-shade" aria-hidden="true"></div>
