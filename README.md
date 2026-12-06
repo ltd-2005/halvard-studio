@@ -1,6 +1,6 @@
 # Halvard Studio
 
-**Live site: https://ltd2005the1st-source.github.io/halvard-studio/**
+**Live site: https://ltd-2005.github.io/halvard-studio/**
 
 The website for Halvard Studio, an architecture and interiors practice on Strandgade in Copenhagen. Eight projects, a studio page, a journal and a short enquiry form, all in one small single-page app.
 
