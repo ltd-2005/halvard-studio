@@ -7,7 +7,10 @@ quality setting whose result still scores SSIM >= TARGET against the original
 textured ones get the bits they need. Derivatives that already pass are left
 alone. Needs Pillow with AVIF + WebP support and numpy.
 
-  python3 scripts/reexport-photos.py <photos-dir> <materials-dir> [--dry]
+  python3 scripts/reexport-photos.py <photos-dir> <materials-dir> [--dry] [--force]
+
+A derivative is only kept when it already scores >= TARGET against the cropped original;
+--force re-encodes everything
 
 <photos-dir> holds 01..34 *.png (numbered as in src/lib/photos.ts) and
 <materials-dir> holds 35..50 *.png (see MATERIALS below).
@@ -20,6 +23,10 @@ from PIL import Image
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 PUB = os.path.join(ROOT, 'public')
 TARGET = 0.96
+# Every original carries the Gemini sparkle watermark: ~97px wide, 64-161px in from the
+# bottom-right corner. Crop CLEAR px off the right and bottom, scaled so the aspect ratio
+# (and so every width/height attribute and srcset) stays as it was.
+CLEAR = 170
 MATERIALS = dict(zip(range(35, 51), ['oak', 'lime', 'concrete', 'granite', 'larch', 'linen', 'ash', 'brick-old', 'concrete-polished', 'zinc', 'steel', 'glass', 'felt', 'lino', 'pine', 'brick']))
 QUALITY = {'avif': range(50, 91, 4), 'webp': range(72, 96, 3)}
 
@@ -48,14 +55,23 @@ def score(img, data):
     return ssim(lum(img), lum(Image.open(io.BytesIO(data))))
 
 
+def unmark(im):
+    w, h = im.size
+    f = CLEAR / min(w, h)
+    return im.crop((0, 0, round(w * (1 - f)), round(h * (1 - f))))
+
+
+FORCE = '--force' in sys.argv
+
+
 def job(args):
     src, path, dry = args
     ext = path.rsplit('.', 1)[1]
     cur = Image.open(path); size = cur.size
-    s = Image.open(src).convert('RGB')
-    ref = s.resize(size, Image.LANCZOS) if s.size != size else s
+    s = unmark(Image.open(src).convert('RGB'))
+    ref = s.resize(size, Image.LANCZOS)
     before = (os.path.getsize(path), score(ref, open(path, 'rb').read()))
-    if before[1] >= TARGET: return (os.path.relpath(path, PUB), before, before, None)
+    if before[1] >= TARGET and not FORCE: return (os.path.relpath(path, PUB), before, before, None)
     best = None
     for q in QUALITY[ext]:
         data = encode(ref, ext, q); sc = score(ref, data)
