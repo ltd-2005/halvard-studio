@@ -10,6 +10,26 @@
     <meta property="og:title" content="Halvard Studio" />
     <meta property="og:description" content="Architecture and interiors in Copenhagen. Houses, pavilions, small hotels and restorations since 2011." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script>
+      /* Start the home hero's two photos now, in parallel with the fonts and the script, instead of after the page has built itself. */
+      (function () {
+        try {
+          var b = '%BASE_URL%', p = location.pathname;
+          if (p !== b && p !== b.replace(/\/$/, '') && p !== b + 'index.html') return;
+          var c = navigator.connection || {}, d = c.downlink || 0, e = c.effectiveType || '';
+          var slow = !!c.saveData || /2g|3g/.test(e) || (d > 0 && d < 3) || /[?&]slow\b/.test(location.search);
+          var sizes = slow ? Math.min(innerWidth, 800) + 'px' : '100vw';
+          ['full', 'chalk'].forEach(function (n) {
+            var l = document.createElement('link');
+            l.rel = 'preload'; l.as = 'image'; l.type = 'image/webp';
+            l.setAttribute('imagesrcset', b + 'hero/villa-' + n + '-1600.webp 1600w, ' + b + 'hero/villa-' + n + '-2752.webp 2752w');
+            l.setAttribute('imagesizes', sizes);
+            if (n === 'full') l.setAttribute('fetchpriority', 'high');
+            document.head.appendChild(l);
+          });
+        } catch (x) { /* preload is only a head start */ }
+      })();
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
