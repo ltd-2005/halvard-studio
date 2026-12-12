@@ -20,6 +20,7 @@
   --fg: var(--ink);
   --fg-2: var(--ink-2);
   --fg-3: var(--mute);
+  --hi: var(--patina);
 
   --display: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --text: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', 'Helvetica Neue', Arial, sans-serif;
@@ -51,6 +52,7 @@
   }
 }
 body.inverted {
+  --hi: #8FC4B3;
   --bg: var(--ink);
   --fg: var(--plaster);
   --fg-2: color-mix(in srgb, var(--plaster) 78%, var(--ink));
@@ -60,10 +62,32 @@ body.inverted {
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  /* The scrollbar is permanent: the track is always reserved and never toggled, so opening a menu,
+     panel, lightbox or page transition can never change the width of the page. */
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-stopped { overflow: clip; }
+/* Lenis ships `overflow: clip` for its stopped state, which removes the scrollbar and shifts the layout.
+   Keep the scrollbar and block touch scrolling instead. */
+.lenis.lenis-stopped { overflow-y: scroll; overscroll-behavior: none; }
+.lenis.lenis-stopped body { touch-action: none; }
+
+/* Custom scrollbar for mouse and trackpad devices. Phones keep their own overlay scrollbar. */
+@media (hover: hover) and (pointer: fine) {
+  html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 45%, transparent) var(--plaster); }
+  @supports selector(::-webkit-scrollbar) {
+    html { scrollbar-width: auto; scrollbar-color: auto; }
+    ::-webkit-scrollbar { width: 12px; height: 12px; background: var(--plaster); }
+    ::-webkit-scrollbar-track { background: var(--plaster); border-left: 1px solid var(--line); }
+    ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 38%, var(--plaster)); border: 3px solid var(--plaster); border-radius: 999px; min-height: 48px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--patina); }
+    ::-webkit-scrollbar-corner { background: var(--plaster); }
+  }
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -79,6 +103,9 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 p { margin: 0; }
 h1, h2, h3, h4 { margin: 0; font-weight: inherit; }
+/* Key words and sentences inside copy and quotes */
+.hi { font-style: normal; font-weight: 600; color: var(--hi); transition: color 0.9s var(--e-quiet); }
+.pull .hi, blockquote .hi { font-weight: 500; }
 ::selection { background: var(--patina); color: var(--plaster); }
 :focus-visible { outline: 2px solid var(--patina); outline-offset: 3px; }
 main:focus { outline: none; }

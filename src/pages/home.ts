@@ -1,6 +1,6 @@
 import type { Page } from '../lib/types';
 import { gsap, ScrollTrigger, Draggable, ease, dur, standardReveals, magnetic } from '../lib/motion';
-import { $, $$, esc, pad, ph, clamp } from '../lib/dom';
+import { $, $$, esc, rich, pad, ph, clamp } from '../lib/dom';
 import { icon } from '../lib/icons';
 import { asset } from '../lib/base';
 import { prefersReduced, finePointer, isMobile } from '../lib/env';
@@ -44,9 +44,9 @@ const wallShots: [string, [string, string]][] = [
 
 const featured = ['pavilion-for-still-water', 'kiln-hotel', 'the-lime-house'].map((s) => projects.find((p) => p.slug === s)!);
 const principles = [
-  { n: '1', h: 'Light', p: 'We plan every house around the shortest day of the year. Windows go where the low winter sun can reach deep into the rooms.', shot: shot('the-reading-room', 'tall') },
-  { n: '2', h: 'Material', p: 'Timber, lime, brick and concrete, left as they are and allowed to age. We use few materials and choose them with the people who build.', shot: cover('notes-on-board-marked-concrete') },
-  { n: '3', h: 'Time', p: 'We take on six or seven projects a year. A house usually takes three years from first visit to keys, and we come back one year after that.', shot: shot('fold-house', 'full') },
+  { n: '1', h: 'Light', p: 'We plan every house *around the shortest day of the year*. Windows go *where the low winter sun can reach deep into the rooms*.', shot: shot('the-reading-room', 'tall') },
+  { n: '2', h: 'Material', p: 'Timber, lime, brick and concrete, *left as they are and allowed to age*. We use few materials and *choose them with the people who build*.', shot: cover('notes-on-board-marked-concrete') },
+  { n: '3', h: 'Time', p: '*We take on six or seven projects a year.* A house usually takes three years from first visit to keys, and we come back *one year after that*.', shot: shot('fold-house', 'full') },
 ];
 const verbs = ['Listen', 'Draw', 'Model', 'Build', 'Return'];
 
@@ -86,10 +86,10 @@ function render() {
   </section>
 
   <section class="statement section wrap">
-    <p class="display d-m st-text" data-slide-words>We draw slowly, build carefully, and leave space for the day to do its work.</p>
+    <p class="display d-m st-text" data-slide-words><em class="hi">We draw slowly, build carefully</em>, and leave space for the day to do its work.</p>
     <div class="st-img st-a" data-parallax="-0.12">${ph(...shot('villa-naust', 'pairA'), '4/5', '', 'data-reveal-img')}</div>
     <div class="st-img st-b" data-parallax="0.14">${ph(...shot('the-lime-house', 'tall'), '1/1', 'light', 'data-reveal-img')}</div>
-    <p class="st-note body-l" data-fade>Fourteen architects and interior architects at one long table on Strandgade. We take on six or seven projects a year, so each one gets the time it needs.</p>
+    <p class="st-note body-l" data-fade>Fourteen architects and interior architects at one long table on Strandgade. We take on six or seven projects a year, <em class="hi">so each one gets the time it needs</em>.</p>
   </section>
 
   <section class="split" id="split" aria-labelledby="split-h">
@@ -148,7 +148,7 @@ function render() {
         const n = projects.filter((p) => p.category === c.name).length;
         return `<a class="type${i === 0 ? ' is-open' : ''}" href="/projects?type=${c.name.toLowerCase()}" data-cursor="view" data-cursor-label="Filter">
           ${ph(...typeShot[c.name], 'auto')}
-          <div class="type-txt"><h3>${c.name}</h3><span class="mono">${n} ${n === 1 ? 'project' : 'projects'}</span><p>${esc(c.line)}</p></div>
+          <div class="type-txt"><h3>${c.name}</h3><span class="mono">${n} ${n === 1 ? 'project' : 'projects'}</span><p>${rich(c.line)}</p></div>
         </a>`;
       }).join('')}
     </div>
@@ -162,7 +162,7 @@ function render() {
         <div class="pr" tabindex="0">
           <svg class="pr-num" viewBox="0 0 120 150" aria-hidden="true"><text x="4" y="138">${p.n}</text></svg>
           <h3 class="d-s display">${p.h}</h3>
-          <p>${esc(p.p)}</p>
+          <p>${rich(p.p)}</p>
           ${ph(p.shot[0], p.shot[1], '3/1')}
         </div>`).join('')}
       </div>
@@ -191,7 +191,7 @@ function render() {
     <figure class="quote-fig">
       <div class="quote-img" data-parallax="-0.08">${ph(...shot('kiln-hotel', 'tall'), '4/5', '', 'data-reveal-img')}</div>
       <div class="quote-body">
-        <blockquote class="display d-m" data-slide-words>“${esc(quote.text)}”</blockquote>
+        <blockquote class="display d-m" data-slide-words>“${rich(quote.text)}”</blockquote>
         <figcaption data-fade><strong>${esc(quote.name)}</strong><span>${esc(quote.role)}</span></figcaption>
       </div>
     </figure>
@@ -211,7 +211,7 @@ function render() {
     <div class="wrap cta-in">
       <h2 class="display d-xl" id="cta-h" data-reveal="lines">Have a site in mind?</h2>
       <div class="cta-row">
-        <p class="lede" data-fade>Tell us where it is and what you hope to build. Ingrid or Tomas will reply within a week.</p>
+        <p class="lede" data-fade><em class="hi">Tell us where it is and what you hope to build.</em> Ingrid or Tomas will reply within a week.</p>
         <a class="btn big" href="/contact" data-magnetic>Start an enquiry ${icon.arrowRight}</a>
       </div>
     </div>

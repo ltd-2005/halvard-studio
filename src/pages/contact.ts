@@ -19,7 +19,7 @@ function render() {
   <section class="ct wrap">
     <div class="ct-left">
       <h1 class="display d-l" data-reveal="lines" data-now>Have a site in mind?</h1>
-      <p class="lede" data-fade data-now data-delay="0.4">Tell us a little about yourself and the project. Ingrid or Tomas reads every enquiry and replies within a week.</p>
+      <p class="lede" data-fade data-now data-delay="0.4">Tell us a little about yourself and the project. <em class="hi">Ingrid or Tomas reads every enquiry and replies within a week</em>.</p>
       <dl class="ct-details" data-fade-group>
         <div><dt class="mono">Studio</dt><dd>${esc(studio.street)}<br>${esc(studio.city)}</dd></div>
         <div><dt class="mono">Email</dt><dd><a class="link-u" href="mailto:${studio.email}">${studio.email}</a></dd></div>

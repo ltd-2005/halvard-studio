@@ -1,6 +1,6 @@
 import type { Page } from '../lib/types';
 import { gsap, ScrollTrigger, Draggable, ease, split, standardReveals } from '../lib/motion';
-import { $, $$, esc, pad, ph, clamp } from '../lib/dom';
+import { $, $$, esc, rich, pad, ph, clamp } from '../lib/dom';
 import { icon } from '../lib/icons';
 import { asset } from '../lib/base';
 import { prefersReduced } from '../lib/env';
@@ -78,13 +78,13 @@ function render(p: Project, i: number) {
 
   <section class="p-intro section wrap">
     <p class="lede p-lead" data-fade>${esc(p.lead)}</p>
-    <p class="display d-s p-intro-text" data-scrub-words>${esc(p.intro)}</p>
+    <p class="display d-s p-intro-text" data-scrub-words>${rich(p.intro)}</p>
   </section>
 
   <figure class="p-full"><button class="p-open" data-k="1" data-cursor="open" aria-label="Open photograph: ${esc(p.shots.pairA)}">${ph(p.shots.pairA, t, '16/9', '', 'data-reveal-img')}</button></figure>
 
   <section class="p-text section wrap">
-    ${p.body.map((b) => `<p class="body-l" data-fade>${esc(b)}</p>`).join('')}
+    ${p.body.map((b) => `<p class="body-l" data-fade>${rich(b)}</p>`).join('')}
   </section>
 
   <section class="p-tall section wrap">

@@ -6,6 +6,11 @@ export const $$ = <T extends Element = HTMLElement>(s: string, root: ParentNode 
 const map: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s: string | number) => String(s).replace(/[&<>"']/g, (c) => map[c]);
 
+/** Escapes text, then turns *phrase* into an accent-coloured, semibold highlight. */
+export const rich = (s: string) => esc(s).replace(/\*([^*]+)\*/g, '<em class="hi">$1</em>');
+/** The same text with the highlight markers removed (meta tags, labels). */
+export const plain = (s: string) => s.replace(/\*/g, '');
+
 export const pad = (n: number) => String(n).padStart(2, '0');
 
 /**
