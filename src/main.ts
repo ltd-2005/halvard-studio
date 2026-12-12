@@ -199,3 +199,8 @@ fontsIn.then(() => {
 });
 window.addEventListener('load', () => ScrollTrigger.refresh());
 document.fonts.ready.then(() => ScrollTrigger.refresh());
+
+/* Photo cache for hosts that cannot set cache headers (GitHub Pages). Only at the top level, over https or localhost, and only in a build. */
+if (import.meta.env.PROD && 'serviceWorker' in navigator && window.top === window && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => { try { navigator.serviceWorker.register(`${BASE}sw.js`, { scope: BASE }).catch(() => {}); } catch { /* blocked */ } }, { once: true });
+}

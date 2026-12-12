@@ -71,7 +71,7 @@ body {
   font: 400 16px/1.55 var(--text);
   letter-spacing: 0.01em;
   overflow-x: clip;
-  transition: background-color 0.9s var(--e-quiet), color 0.9s var(--e-quiet);
+  transition: background-color 0.65s var(--e-quiet), color 0.65s var(--e-quiet);
   -webkit-font-smoothing: antialiased;
 }
 img, svg { display: block; max-width: 100%; }
