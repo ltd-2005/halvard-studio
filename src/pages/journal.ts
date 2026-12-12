@@ -1,6 +1,6 @@
 import type { Page } from '../lib/types';
 import { gsap, ScrollTrigger, ease, standardReveals } from '../lib/motion';
-import { $$, esc, ph } from '../lib/dom';
+import { $$, esc, rich, ph } from '../lib/dom';
 import { prefersReduced } from '../lib/env';
 import { articles } from '../data';
 
@@ -14,7 +14,7 @@ function render() {
   <section class="jr-lead wrap">
     <a class="jr-lead-link" href="/journal/${lead.slug}" data-cursor="view" data-cursor-label="Read">
       <div class="jr-lead-img">${ph(lead.image, lead.tones, '3/2', '', 'data-reveal-img data-now data-delay="0.3"')}</div>
-      <div class="jr-lead-txt" data-fade data-now data-delay="0.6"><p class="mono">${esc(lead.category)}, ${esc(lead.date)}</p><h2 class="display d-m">${esc(lead.title)}</h2><p class="lede">${esc(lead.dek)}</p></div>
+      <div class="jr-lead-txt" data-fade data-now data-delay="0.6"><p class="mono">${esc(lead.category)}, ${esc(lead.date)}</p><h2 class="display d-m">${esc(lead.title)}</h2><p class="lede">${rich(lead.dek)}</p></div>
     </a>
   </section>
   <section class="jr-grid wrap section">
@@ -24,7 +24,7 @@ function render() {
         <div class="jcard-img">${ph(a.image, a.tones, a.ratio)}</div>
         <p class="mono">${esc(a.category)}, ${esc(a.date)}</p>
         <h3>${esc(a.title)}</h3>
-        <p class="jcard-dek">${esc(a.dek)}</p>
+        <p class="jcard-dek">${rich(a.dek)}</p>
       </a>`).join('')}
     </div>
   </section>`;

@@ -1,6 +1,6 @@
 import type { Page } from '../lib/types';
 import { gsap, ScrollTrigger, standardReveals } from '../lib/motion';
-import { $, $$, esc, ph } from '../lib/dom';
+import { $, $$, esc, plain, rich, ph } from '../lib/dom';
 import { icon } from '../lib/icons';
 import { prefersReduced } from '../lib/env';
 import { scrollTo } from '../lib/scroll';
@@ -33,7 +33,7 @@ function render(a: Article) {
     <a class="link-u ar-back mono" href="/journal">${icon.arrowLeft} Journal</a>
     <p class="mono" data-fade data-now data-delay="0.2">${esc(a.category)}, ${esc(a.date)}</p>
     <h1 class="display d-l" data-reveal="lines" data-now>${esc(a.title)}</h1>
-    <p class="lede" data-fade data-now data-delay="0.5">${esc(a.dek)}</p>
+    <p class="lede" data-fade data-now data-delay="0.5">${rich(a.dek)}</p>
   </header>
   <figure class="ar-hero">${ph(a.image, a.tones, '21/9', '', 'data-reveal-img="center" data-now data-delay="0.3"')}</figure>
   <section class="ar-body wrap section">
@@ -44,8 +44,8 @@ function render(a: Article) {
     <div class="ar-text">
       ${a.sections.map((s, k) => `
         <h2 id="${id(s.h)}" class="display d-s" data-reveal="lines">${esc(s.h)}</h2>
-        ${s.p.map((p) => `<p>${esc(p)}</p>`).join('')}
-        ${k === 0 ? `<blockquote class="pull display d-m" data-pull data-slide-words>${esc(a.quote)}</blockquote>` : ''}
+        ${s.p.map((p) => `<p>${rich(p)}</p>`).join('')}
+        ${k === 0 ? `<blockquote class="pull display d-m" data-pull data-slide-words>${rich(a.quote)}</blockquote>` : ''}
         ${k === 1 ? `<figure class="ar-fig">${ph(...figure(a), '3/2', '', 'data-reveal-img')}<figcaption class="mono">${esc(figure(a)[0])}</figcaption></figure>` : ''}
       `).join('')}
     </div>
@@ -64,7 +64,7 @@ export function articlePage(slug: string): Page | null {
   if (!a) return null;
   return {
     title: `${a.title} | Journal | Halvard Studio`,
-    description: a.dek,
+    description: plain(a.dek),
     label: a.title,
     render: () => render(a),
     mount(root) {

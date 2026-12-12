@@ -1,6 +1,6 @@
 import type { Page } from '../lib/types';
 import { gsap, ScrollTrigger, ease, standardReveals, magnetic } from '../lib/motion';
-import { $, $$, esc, pad, ph } from '../lib/dom';
+import { $, $$, esc, rich, pad, ph } from '../lib/dom';
 import { icon } from '../lib/icons';
 import { prefersReduced } from '../lib/env';
 import { stopScroll, startScroll } from '../lib/scroll';
@@ -34,7 +34,7 @@ function render() {
     <h2 class="display d-m" id="how-h" data-reveal="lines">How we work</h2>
     <div class="how-line" aria-hidden="true"><i id="how-fill"></i></div>
     <ol class="how-steps" id="how-steps">
-      ${process.map((s, i) => `<li class="how-step" style="--i:${i}"><span class="how-dot" aria-hidden="true"></span><p class="mono">Step ${i + 1}</p><h3 class="display d-s">${s.verb}</h3><p>${esc(s.text)}</p></li>`).join('')}
+      ${process.map((s, i) => `<li class="how-step" style="--i:${i}"><span class="how-dot" aria-hidden="true"></span><p class="mono">Step ${i + 1}</p><h3 class="display d-s">${s.verb}</h3><p>${rich(s.text)}</p></li>`).join('')}
     </ol>
   </section>
 
@@ -46,7 +46,7 @@ function render() {
         ${timeline.map((t, i) => `
         <article class="tl-item${i === 0 ? ' is-on' : ''}" data-i="${i}">
           ${ph(...timelineShot[i], '4/5')}
-          <div class="tl-txt"><p class="mono">${t.year}</p><h3 class="display d-s">${esc(t.title)}</h3><p>${esc(t.text)}</p></div>
+          <div class="tl-txt"><p class="mono">${t.year}</p><h3 class="display d-s">${esc(t.title)}</h3><p>${rich(t.text)}</p></div>
         </article>`).join('')}
       </div>
       <div class="tl-ticks" aria-hidden="true">${timeline.map((t) => `<span>${t.year}</span>`).join('')}</div>
@@ -78,7 +78,7 @@ function render() {
   <section class="careers section wrap" aria-labelledby="car-h">
     <div class="car-box">
       <h2 class="display d-l" id="car-h" data-reveal="lines">Work with us</h2>
-      <p class="lede" data-fade>We hire one or two architects a year, usually in spring. Send a short letter and ten pages of work you made yourself, drawings included.</p>
+      <p class="lede" data-fade>We <em class="hi">hire one or two architects a year</em>, usually in spring. Send a short letter and <em class="hi">ten pages of work you made yourself</em>, drawings included.</p>
       <a class="btn big" href="mailto:${studio.jobs}" data-magnetic>Send your portfolio ${icon.arrowRight}</a>
     </div>
   </section>
@@ -138,7 +138,7 @@ function teamPanel(root: HTMLElement) {
   const open = (i: number, from: HTMLElement) => {
     opener = from;
     const m = team[i];
-    body.innerHTML = `<p class="mono panel-n">${pad(i + 1)} / ${pad(team.length)}</p><p class="mono">${esc(m.role)}, since ${m.since}</p><h2 class="display d-m" id="panel-name">${esc(m.name)}</h2><p class="body-l">${esc(m.bio)}</p>`;
+    body.innerHTML = `<p class="mono panel-n">${pad(i + 1)} / ${pad(team.length)}</p><p class="mono">${esc(m.role)}, since ${m.since}</p><h2 class="display d-m" id="panel-name">${esc(m.name)}</h2><p class="body-l">${rich(m.bio)}</p>`;
     panel.hidden = false; scrim.hidden = false; stopScroll();
     closeBtn.focus();
     if (prefersReduced()) return;
