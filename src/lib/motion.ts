@@ -6,7 +6,7 @@ import { CustomEase } from 'gsap/CustomEase';
 import { Draggable } from 'gsap/Draggable';
 import { InertiaPlugin } from 'gsap/InertiaPlugin';
 import { $$, clamp } from './dom';
-import { prefersReduced, finePointer, lowPower } from './env';
+import { prefersReduced, finePointer, lowPower, isMobile } from './env';
 
 gsap.registerPlugin(ScrollTrigger, SplitText, Flip, CustomEase, Draggable, InertiaPlugin);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -81,6 +81,7 @@ export function revealImages(root: ParentNode) {
 export function parallax(root: ParentNode) {
   if (prefersReduced()) return;
   $$('[data-parallax]', root).forEach((el) => {
+    if (el.hasAttribute('data-parallax-lite') && (lowPower || isMobile.matches)) return;
     const amt = Number(el.dataset.parallax) * 100;
     gsap.fromTo(el, { yPercent: -amt }, { yPercent: amt, ease: 'none', scrollTrigger: { trigger: el.parentElement ?? el, start: 'top bottom', end: 'bottom top', scrub: true } });
   });

@@ -5,6 +5,7 @@ import { icon } from '../lib/icons';
 import { asset } from '../lib/base';
 import { prefersReduced, finePointer, isMobile, slowNet } from '../lib/env';
 import { lenis } from '../lib/scroll';
+import { wide, edge } from '../lib/layouts';
 import { blueprint, type Blueprint } from '../components/blueprint';
 import { projects, categories, articles, quote } from '../data';
 
@@ -88,12 +89,12 @@ function render() {
     </div>
   </section>
 
-  <section class="statement section wrap">
-    <p class="display d-m st-text" data-slide-words><em class="hi">We draw slowly, build carefully</em>, and leave space for the day to do its work.</p>
-    <div class="st-img st-a" data-parallax="-0.12">${ph(...shot('villa-naust', 'pairA'), '4/5', '', 'data-reveal-img')}</div>
-    <div class="st-img st-b" data-parallax="0.14">${ph(...shot('the-lime-house', 'tall'), '1/1', 'light', 'data-reveal-img')}</div>
-    <p class="st-note body-l" data-fade>Fourteen architects and interior architects at one long table on Strandgade. We take on six or seven projects a year, <em class="hi">so each one gets the time it needs</em>.</p>
-  </section>
+  ${wide('<em class="hi">We draw slowly, build carefully</em>, and leave space for the day to do its work.')}
+
+  ${edge('r', ['Fourteen architects and interior architects at one long table on Strandgade. We take on six or seven projects a year, <em class="hi">so each one gets the time it needs</em>.'], [
+    { html: ph(...shot('villa-naust', 'pairA'), '4/5', '', 'data-reveal-img'), speed: -0.14 },
+    { html: ph(...shot('the-lime-house', 'tall'), '1/1', 'light', 'data-reveal-img'), speed: 0.2 },
+  ])}
 
   <section class="split" id="split" aria-labelledby="split-h">
     <div class="split-pin">
