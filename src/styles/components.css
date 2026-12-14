@@ -113,3 +113,13 @@ html.has-cursor input:not([type="range"], [type="radio"], [type="checkbox"], [ty
 @media (max-width: 480px) { .foot-grid { grid-template-columns: 1fr; } }
 
 .shared-clone { pointer-events: none; }
+
+/* Sound switch */
+.sound-toggle { position: fixed; left: var(--m); bottom: 16px; z-index: 45; display: inline-flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px; font: 400 11px/1 var(--mono); letter-spacing: 0.04em; color: var(--fg); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(6px); border: 1px solid var(--line); border-radius: 18px; opacity: 0.7; transition: opacity 0.3s; }
+.sound-toggle:hover, .sound-toggle:focus-visible { opacity: 1; }
+.sound-toggle svg { width: 16px; height: 12px; fill: currentColor; }
+.sound-toggle:not(.is-on) svg rect { transform: scaleY(0.25); transform-box: fill-box; transform-origin: center; }
+.sound-toggle svg rect { transition: transform 0.4s var(--e-arch); }
+body.inverted .sound-toggle { color: var(--sun); }
+@media (max-width: 767px) { .sound-toggle { bottom: 10px; padding: 0 10px; } .sound-toggle .sound-label { display: none; } }
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) { html.has-cursor .sound-toggle { cursor: none; } }

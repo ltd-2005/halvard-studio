@@ -2,6 +2,7 @@ import { gsap, ease } from '../lib/motion';
 import { lenis } from '../lib/scroll';
 import { $, $$, esc } from '../lib/dom';
 import { prefersReduced } from '../lib/env';
+import { play } from '../lib/sound';
 import { studio } from '../data';
 
 const links = [
@@ -62,6 +63,7 @@ export function initHeader() {
   const close = (focus = true) => {
     if (!open) return;
     open = false;
+    play('close');
     toggle.setAttribute('aria-expanded', 'false');
     toggle.classList.remove('is-open');
     lenis?.start();
@@ -75,6 +77,7 @@ export function initHeader() {
   };
   const openMenu = () => {
     open = true;
+    play('open');
     menu.hidden = false;
     toggle.setAttribute('aria-expanded', 'true');
     toggle.classList.add('is-open');
