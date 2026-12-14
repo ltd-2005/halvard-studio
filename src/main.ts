@@ -15,6 +15,8 @@ import { BASE, appPath, publicPath } from './lib/base';
 import { headerHTML, initHeader, setCurrent } from './components/header';
 import { footerHTML, initFooter } from './components/footer';
 import { initCursor } from './components/cursor';
+import { initSound, play, watchSections } from './lib/sound';
+import { initSoundToggle } from './components/sound-toggle';
 import { runPreloader } from './components/preloader';
 import { homePage } from './pages/home';
 import { indexPage } from './pages/projects';
@@ -58,6 +60,7 @@ const panelTitle = $('.tpanel-title span', panel)!;
 const announcer = $('#route-announcer')!;
 let ctx: gsap.Context | null = null;
 let extraCleanup: (() => void) | void;
+let stopSections: (() => void) | null = null;
 let current: Page | null = null;
 let busy = false;
 let navCount = 0;
@@ -65,6 +68,7 @@ let navCount = 0;
 function mount(page: Page, path: string) {
   ctx?.revert();
   if (typeof extraCleanup === 'function') extraCleanup();
+  stopSections?.();
   document.body.classList.remove('inverted');
   current = page;
   main.innerHTML = page.render();
@@ -74,6 +78,7 @@ function mount(page: Page, path: string) {
   setCurrent(path);
   scrollTop(true);
   ctx = gsap.context(() => { extraCleanup = page.mount?.(main); }, main);
+  stopSections = watchSections(main);
   ScrollTrigger.refresh();
   primePhotos(main);
   announcer.textContent = page.label;
@@ -88,6 +93,7 @@ function playIntro() {
 async function panelTransition(page: Page, path: string) {
   const speed = navCount > 1 ? 0.75 : 1;
   navCount++;
+  play('page');
   if (prefersReduced()) {
     await gsap.to(wrap, { opacity: 0, duration: 0.15 });
     mount(page, path);
@@ -118,6 +124,7 @@ async function panelTransition(page: Page, path: string) {
 /** Shared-element transition: the clicked image grows to the project page's full-bleed hero. */
 async function sharedTransition(page: Page, path: string, source: HTMLElement) {
   navCount++;
+  play('page');
   stopScroll();
   const r = source.getBoundingClientRect();
   const clone = source.cloneNode(true) as HTMLElement;
@@ -190,6 +197,8 @@ if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 initScroll();
 const menuApi = initHeader();
 initCursor();
+initSound();
+initSoundToggle();
 initFooter();
 const preloading = runPreloader();
 const fontsIn = Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
