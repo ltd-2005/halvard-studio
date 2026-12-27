@@ -62,7 +62,11 @@
 }
 .tpanel-title { overflow: hidden; font-family: var(--display); font-stretch: 125%; font-weight: 300; letter-spacing: -0.035em; font-size: clamp(44px, 8vw, 140px); line-height: 1; padding-bottom: 0.08em; }
 .tpanel-title span { display: inline-block; }
-.page-wrap { position: relative; overflow-x: clip; }
+.page-wrap { position: relative; z-index: 0; overflow-x: clip; }
+/* One sheet of colour behind the page. Only its opacity animates (compositor), and the theme variables flip once mid-fade,
+   so the whole page is never restyled on every frame of a light/dark change. */
+#tone { position: absolute; inset: 0; overflow: clip; z-index: -1; pointer-events: none; }
+#tone i { display: block; position: sticky; top: 0; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; background: var(--bg); will-change: opacity; }
 
 /* Preloader */
 .preloader { position: fixed; inset: 0; z-index: 90; background: #151716; color: #ECECE8; clip-path: inset(0 0 0 0); }

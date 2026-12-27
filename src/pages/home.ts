@@ -5,6 +5,7 @@ import { icon } from '../lib/icons';
 import { asset } from '../lib/base';
 import { prefersReduced, finePointer, isMobile, slowNet } from '../lib/env';
 import { lenis } from '../lib/scroll';
+import { setTone, resetTone } from '../lib/tone';
 import { wide, edge } from '../lib/layouts';
 import { blueprint, type Blueprint } from '../components/blueprint';
 import { projects, categories, articles, quote } from '../data';
@@ -376,7 +377,7 @@ function types(root: HTMLElement) {
 
 function night(root: HTMLElement) {
   const block = $('#night', root)!;
-  ScrollTrigger.create({ trigger: block, start: 'top 55%', end: 'bottom 45%', onToggle: (st) => document.body.classList.toggle('inverted', st.isActive) });
+  ScrollTrigger.create({ trigger: block, start: 'top 55%', end: 'bottom 45%', onToggle: (st) => setTone(st.isActive ? 'inverted' : '') });
   const cols = $$('.pr', root);
   if (prefersReduced()) return;
   cols.forEach((c, i) => {
@@ -502,7 +503,7 @@ export function homePage(): Page {
       night(root);
       progress(root);
       const c1 = marquee(root), c2 = photoWall(root), c3 = journalFloat(root), c4 = magnetic(root);
-      return () => { c0(); c1?.(); c2?.(); c3?.(); c4(); document.body.classList.remove('inverted'); };
+      return () => { c0(); c1?.(); c2?.(); c3?.(); c4(); resetTone(); };
     },
     intro(root) {
       const tl = gsap.timeline()

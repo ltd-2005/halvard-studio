@@ -51,7 +51,7 @@
     color-scheme: dark;
   }
 }
-body.inverted {
+body.inverted, [data-tone='inverted'] {
   --hi: #8FC4B3;
   --bg: var(--ink);
   --fg: var(--plaster);
@@ -90,12 +90,11 @@ html.lenis, html.lenis body { height: auto; }
 }
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--plaster);
   color: var(--fg);
   font: 400 16px/1.55 var(--text);
   letter-spacing: 0.01em;
   overflow-x: clip;
-  transition: background-color 0.65s var(--e-quiet), color 0.65s var(--e-quiet);
   -webkit-font-smoothing: antialiased;
 }
 img, svg { display: block; max-width: 100%; }
@@ -231,5 +230,4 @@ main:focus { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
-  body { transition: none; }
 }

@@ -18,6 +18,7 @@ import { initCursor } from './components/cursor';
 import { initSound, play, watchSections } from './lib/sound';
 import { initSoundToggle } from './components/sound-toggle';
 import { runPreloader } from './components/preloader';
+import { resetTone } from './lib/tone';
 import { homePage } from './pages/home';
 import { indexPage } from './pages/projects';
 import { projectPage } from './pages/project';
@@ -34,6 +35,7 @@ app.innerHTML = `
   ${headerHTML()}
   <div class="tpanel" id="tpanel" aria-hidden="true"><p class="tpanel-title"><span></span></p></div>
   <div class="page-wrap" id="page-wrap">
+    <div id="tone" aria-hidden="true"></div>
     <main id="main" tabindex="-1"></main>
     ${footerHTML()}
   </div>
@@ -69,7 +71,7 @@ function mount(page: Page, path: string) {
   ctx?.revert();
   if (typeof extraCleanup === 'function') extraCleanup();
   stopSections?.();
-  document.body.classList.remove('inverted');
+  resetTone();
   current = page;
   main.innerHTML = page.render();
   document.title = page.title;
